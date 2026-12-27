@@ -1,0 +1,77 @@
+<link rel="stylesheet" href="<%- theme.jsDelivr.url %><%- url_for(theme.libs.css.aplayer) %>">
+<style>
+    .aplayer .aplayer-lrc p {
+        <%if(theme.music.hideLrc){%>
+        display: none;
+        <%}%>
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 16px !important;
+    }
+
+    .aplayer .aplayer-lrc p.aplayer-lrc-current {
+        <%if(theme.music.hideLrc){%>
+        display: none;
+        <%}%>
+        font-size: 15px;
+        color: <%- theme.music.theme %>;
+    }
+
+    <%if(theme.music.autoHide){%>
+    .aplayer.aplayer-fixed.aplayer-narrow .aplayer-body {
+        left: -66px !important;
+    }
+
+    .aplayer.aplayer-fixed.aplayer-narrow .aplayer-body:hover {
+        left: 0px !important;
+    }
+
+    <%}%>
+</style>
+<div class="<% if(!theme.music.fixed) { %>music-player<% } %>">
+    <% if (!theme.music.fixed && theme.music.title.enable) { %>
+        <div class="title center-align">
+            <i class="fas fa-music"></i>&nbsp;&nbsp;<%- theme.music.title.show %>
+        </div>
+    <% } %>
+    <div class="row">
+        <meting-js class="col l8 offset-l2 m10 offset-m1 s12"
+                   server="<%- theme.music.server %>"
+                   type="<%- theme.music.type %>"
+                   id="<%- theme.music.id %>"
+                   fixed='<%- theme.music.fixed ? 'true' : 'false' %>'
+                   autoplay='<%- theme.music.autoplay === true %>'
+                   theme='<%- theme.music.theme %>'
+                   loop='<%- theme.music.loop %>'
+                   order='<%- theme.music.order %>'
+                   preload='<%- theme.music.preload %>'
+                   volume='<%- Number(theme.music.volume) %>'
+                   list-folded='<%- theme.music.listFolded ? 'true' : 'false' %>'
+        >
+        </meting-js>
+    </div>
+</div>
+
+<script>
+    // 使用可用的 Meting API 镜像 (原 api.i-meto.com 已不可用)
+    var meting_api = 'https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&r=:r';
+</script>
+<script src="<%- theme.jsDelivr.url %><%- url_for(theme.libs.js.aplayer) %>"></script>
+<script src="<%- theme.jsDelivr.url %><%- url_for(theme.libs.js.meting) %>"></script>
+<% if (theme.music.autoplay) { %>
+<script>
+    // 绕过浏览器自动播放限制：首次用户交互时触发播放
+    var triggerAutoplay = function () {
+        var player = document.querySelector('meting-js');
+        if (player && player.aplayer && !player.aplayer.playing) {
+            player.aplayer.play();
+        }
+        document.removeEventListener('click', triggerAutoplay);
+        document.removeEventListener('touchstart', triggerAutoplay);
+        document.removeEventListener('scroll', triggerAutoplay);
+    };
+    document.addEventListener('click', triggerAutoplay, { once: true });
+    document.addEventListener('touchstart', triggerAutoplay, { once: true });
+    document.addEventListener('scroll', triggerAutoplay, { once: true });
+</script>
+<% } %>
