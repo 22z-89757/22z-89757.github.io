@@ -21,9 +21,13 @@ function text(value: unknown, path: string) {
   return value
 }
 
+export function isContentId(value: string) {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)
+}
+
 function identifier(value: unknown, path: string) {
   const id = text(value, path)
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) invalid(path, `无效标识「${id}」`)
+  if (!isContentId(id)) invalid(path, `无效标识「${id}」`)
   return id
 }
 

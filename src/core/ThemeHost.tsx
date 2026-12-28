@@ -1,4 +1,4 @@
-import { Component, useEffect, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { Component, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { createSwitcher, type ActiveTheme } from './switcher'
 import type { Page, ThemeRegistry } from './themes'
 import { ThemeContext, useTheme } from './useTheme'
@@ -62,33 +62,49 @@ function ThemePicker() {
 type HostProps = {
   registry: ThemeRegistry
   page: Page
-  children?: ReactNode
 }
 
-export default function ThemeHost({ registry, page, children }: HostProps) {
+function Toolbar() {
+  const toolbar = useRef<HTMLElement>(null)
+  // 主题选项换行或字号变化时，按实际高度给正文留空。
+  useLayoutEffect(() => {
+    const bar = toolbar.current!
+    const host = bar.parentElement!
+    const measure = () => host.style.setProperty('--toolbar-height', `${bar.offsetHeight}px`)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(bar)
+    return () => {
+      observer.disconnect()
+      host.style.removeProperty('--toolbar-height')
+    }
+  }, [])
+
+  return <header ref={toolbar} className={styles.toolbar}><ThemePicker /></header>
+}
+
+export default function ThemeHost({ registry, page }: HostProps) {
   const [switcher] = useState(() => createSwitcher(registry))
   const { active, pendingId, failedId } = useSyncExternalStore(switcher.subscribe, switcher.getSnapshot)
   const controls = { options: registry.options, activeId: active.id, pendingId, switchTo: switcher.switchTo }
+  const showPicker = registry.options.length > 1
 
   useEffect(() => { void switcher.restore() }, [switcher])
 
   return (
     <ThemeContext.Provider value={controls}>
-      {registry.options.length > 1 && (
-        <header className={styles.toolbar}>
-          {children}
-          <ThemePicker />
-        </header>
-      )}
-      {failedId && (
-        <div role="alert" className={styles.alert}>
-          界面加载失败
-          <button type="button" onClick={() => switcher.switchTo(failedId)}>重试</button>
-        </div>
-      )}
-      <ThemeBoundary key={active.id} onFailure={() => switcher.renderFailed(active.id)}>
-        <ThemeView active={active} page={page} mounted={switcher.mounted} />
-      </ThemeBoundary>
+      <div className={styles.host}>
+        {showPicker && <Toolbar />}
+        {failedId && (
+          <div role="alert" className={styles.alert}>
+            界面加载失败
+            <button type="button" onClick={() => switcher.switchTo(failedId)}>重试</button>
+          </div>
+        )}
+        <ThemeBoundary key={active.id} onFailure={() => switcher.renderFailed(active.id)}>
+          <ThemeView active={active} page={page} mounted={switcher.mounted} />
+        </ThemeBoundary>
+      </div>
     </ThemeContext.Provider>
   )
 }

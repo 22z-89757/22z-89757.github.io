@@ -60,16 +60,20 @@ test('按页面类型控制文字选择', async t => {
       await checkDisplayText(page, page.locator('main h1'))
       await checkDisplayText(page, page.locator('main p'))
     }
-    await page.locator('nav a').nth(1).click()
+    await page.getByRole('link', { name: '文章', exact: true }).click()
+    await page.getByRole('link', { name: '日落之后', exact: true }).click()
     for (const name of ['星点', '默认']) {
       await switchTheme(name)
       await checkSelectable(page.locator('article h1'))
       await checkSelectable(page.locator('article p').last())
     }
     await page.goBack()
+    await page.getByRole('link', { name: '日落之后', exact: true }).waitFor()
+    await page.goBack()
+    await page.getByRole('link', { name: /GitHub/ }).waitFor()
     await checkDisplayText(page, page.locator('main h1'))
     await page.route('https://github.com/**', route => route.fulfill({ body: 'GitHub' }))
-    await page.locator('main a').click()
+    await page.getByRole('link', { name: /GitHub/ }).click()
     await page.waitForURL('https://github.com/**')
   })
 

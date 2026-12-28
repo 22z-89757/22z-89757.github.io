@@ -7,13 +7,40 @@
 - npm run dev 启动开发服务器
 - npm test 运行核心测试（使用支持直接运行 TypeScript 的 Node.js，建议 22.18+ 或 24+）
 - npm run test:selection 用本机 Chrome 验证首页和文章的文字选择。测试会自动启动并关闭独立的开发服务器。
+- npm run test:navigation 用本机 Chrome 验证导航、历史记录和主题切换，并在独立构建的静态站点上检查直达、刷新和 404。
 - npm run lint 检查代码
 - npm run build 执行类型检查并构建到 dist/
 - npm run preview 本地预览构建产物
 
-开发环境可用顶部导航打开《日落之后》或《山间回声》，再点「默认」或「星点」切换界面。切换应保留文章和地址，刷新后应恢复上次选择。也可用 Tab 和 Enter 操作。生产构建提供「默认」与按需加载的「星点」界面，不包含示例文章和示例导航。
+## 导航与路由
 
-项目按 GitHub Pages 根路径配置。当前未配置自动发布。
+| 入口 | 路径 | 内容 |
+| --- | --- | --- |
+| 首页 | `/` | 站点资料、四个栏目入口、GitHub |
+| 文章 | `/blog` | 文章列表，详情位于 `/blog/:slug`，slug 为文章 ID |
+| 作品 | `/works` | 作品、摘要与外链 |
+| 实验室 | `/lab` | 暂无实验时展示提示 |
+| 关于 | `/about` | 站点名称、状态与 GitHub 链接 |
+
+运行 `npm run dev`，从首页点「文章」进入《日落之后》，在右上角切换到「星点」后刷新。地址和文章保持不变。点左上角的「返回文章列表」，再点「返回主页」。直接打开示例链接 `/blog/afterglow?preview=1#article` 也能逐级返回。正式版不包含开发样例，失效地址会显示未找到页面。
+
+主题自行决定栏目入口和返回链接的位置。默认与星点共用 [HomeLinks 和 ReturnLink](src/themes/shared/Navigation.tsx)。首页只列出四个栏目，栏目页只显示「返回主页」，文章页显示「返回文章列表」。主题切换器由 `ThemeHost` 提供，只有一个主题时自动隐藏。
+
+新主题可通过 [useNavigation](src/core/navigation/useNavigation.ts) 读取 `items` 和 `activeId`。文章详情的当前栏目是 `blog`，未找到页为 `null`。普通站内链接使用 [SiteLink](src/core/navigation/SiteLink.tsx)，外链、下载和纯锚点保留原生链接。
+
+```tsx
+function Shortcuts({ slug }: { slug: string }) {
+  const { navigate } = useNavigation()
+  return (
+    <>
+      <SiteLink to={{ kind: 'blog' }}>文章</SiteLink>
+      <button onClick={() => navigate({ kind: 'post', slug })}>打开文章</button>
+    </>
+  )
+}
+```
+
+项目按 GitHub Pages 根路径配置，没有自动发布。发布时，用完整的 `dist/` 替换旧发布目录，避免已删除文章的入口残留。构建产物包含各栏目和正式文章的目录入口，以及根目录的 `404.html`。可用 `npm run test:navigation` 验证静态直达行为。
 
 ## 维护共享内容
 
@@ -43,4 +70,4 @@
    }
    ```
 
-新增数据后即可查询。当前首页只展示站点资料，开发导航可预览文章，作品和链接列表没有独立页面。
+新增文章和作品会在对应栏目按源顺序展示。新增链接可通过共享内容库查询，没有独立的链接列表页。

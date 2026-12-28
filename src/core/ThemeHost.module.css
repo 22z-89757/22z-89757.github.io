@@ -1,3 +1,11 @@
+.host {
+  position: relative;
+  --toolbar-top: clamp(1rem, 3vw, 2rem);
+  --toolbar-side: clamp(1rem, 4vw, 3rem);
+  --control-height: 2.9rem;
+  --page-start: calc(var(--toolbar-top) + max(var(--toolbar-height, 0px), var(--control-height)) + 1.5rem);
+}
+
 .page {
   display: contents;
 }
@@ -14,17 +22,11 @@
 
 .toolbar {
   position: absolute;
-  inset: clamp(1rem, 3vw, 2rem) 0 auto;
+  top: var(--toolbar-top);
+  right: var(--toolbar-side);
   z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  width: fit-content;
-  max-width: calc(100% - 1rem);
-  margin: auto;
-  padding: 5px;
-  gap: .5rem;
+  max-width: calc(100% - 8rem - 2 * var(--toolbar-side));
+  padding: 4px;
   border-radius: 1.6rem;
   background: #fff;
   color: #474751;
@@ -33,6 +35,8 @@
 
 .picker {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   border-radius: 2rem;
   background: #f0f0f3;
 }

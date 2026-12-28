@@ -1,24 +1,30 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import type { ThemeProps } from '../../core/themes'
-import { useTheme } from '../../core/useTheme'
+import Section from '../shared/Section'
+import { HomeLinks, ReturnLink } from '../shared/Navigation'
 
 export default function DefaultTheme({ page }: ThemeProps) {
   const reduceMotion = useReducedMotion()
-  const { options } = useTheme()
 
-  if (page.kind === 'post') {
+  if (page.kind !== 'home') {
     return (
-      <main id="article" className="min-h-dvh bg-[#f7f6f1] px-6 pt-32 pb-16 text-zinc-950">
-        <article className="mx-auto max-w-2xl">
-          <h1 className="mb-8 text-3xl font-bold tracking-tight sm:text-5xl">{page.title}</h1>
-          <p className="text-lg leading-9 whitespace-pre-line text-zinc-700">{page.body}</p>
-        </article>
+      <main id={page.kind === 'post' ? 'article' : undefined} tabIndex={-1}
+        className="min-h-dvh bg-[#f7f6f1] px-6 pt-[max(9rem,var(--page-start,0px))] pb-16 text-zinc-950 focus:outline-none">
+        <ReturnLink />
+        <div className="mx-auto max-w-2xl">
+          {page.kind === 'post' ? (
+            <article>
+              <h1 className="mb-8 text-3xl font-bold tracking-tight sm:text-5xl">{page.title}</h1>
+              <p className="text-lg leading-9 whitespace-pre-line text-zinc-700">{page.body}</p>
+            </article>
+          ) : <Section page={page} />}
+        </div>
       </main>
     )
   }
 
   return (
-    <main className={`grid min-h-dvh place-items-center bg-[#f7f6f1] px-6 text-center text-zinc-950 ${options.length > 1 ? 'py-24' : ''}`}>
+    <main tabIndex={-1} className="grid min-h-dvh place-items-center bg-[#f7f6f1] px-6 pt-[max(6rem,var(--page-start,0px))] pb-24 text-center text-zinc-950 focus:outline-none">
       <motion.div
         initial={reduceMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -31,7 +37,8 @@ export default function DefaultTheme({ page }: ThemeProps) {
         </svg>
         <h1 className="text-5xl font-bold tracking-tighter sm:text-7xl">{page.name}</h1>
         <p className="mt-5 tracking-widest text-zinc-600">{page.status}</p>
-        <a className="mt-8 inline-block rounded-full bg-zinc-950 px-6 py-3 font-medium text-white transition-colors hover:bg-indigo-600" href={page.githubUrl}>
+        <HomeLinks />
+        <a className="mt-6 inline-block rounded-full bg-zinc-950 px-6 py-3 font-medium text-white transition-colors hover:bg-indigo-600" href={page.githubUrl}>
           GitHub ↗
         </a>
       </motion.div>

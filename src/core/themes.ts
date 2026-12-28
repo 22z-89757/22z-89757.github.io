@@ -1,9 +1,7 @@
 import type { ComponentType } from 'react'
+import type { Page } from './navigation/page'
 
-export type Page = Readonly<
-  | { kind: 'home'; name: string; status: string; githubUrl: string }
-  | { kind: 'post'; slug: string; title: string; body: string }
->
+export type { Page } from './navigation/page'
 
 export type ThemeProps = { page: Page }
 export type ThemeRoot = ComponentType<ThemeProps>
