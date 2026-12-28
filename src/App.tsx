@@ -11,9 +11,7 @@ const home: Page = {
 }
 const registry = createRegistry(
   { id: 'default', label: '默认', Root: DefaultTheme },
-  import.meta.env.DEV
-    ? [{ id: 'reader', label: '阅读', load: () => import('./themes/reader') }]
-    : [],
+  [{ id: 'antigravity', label: '星点', load: () => import('./themes/antigravity') }],
 )
 
 export default function App() {

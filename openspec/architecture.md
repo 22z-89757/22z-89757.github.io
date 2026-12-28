@@ -5,14 +5,14 @@
 ```mermaid
 flowchart TB
     home("默认首页<br/>正式环境") --> core
-    reader("阅读界面<br/>仅开发环境") --> core
+    antigravity("星点界面<br/>正式环境") --> core
     os("AWK OS<br/>规划中") -.-> core
     pixel("Pixel World<br/>规划中") -.-> core
     core("共享核心<br/>注册与切换界面") -->|读取当前页面| content
     content("共享内容<br/>主页资料与文章")
 
     classDef theme fill:#EFF5FF,stroke:#7397D4,color:#173A70
-    class home,reader theme
+    class home,antigravity theme
     classDef planned fill:#F6F7FA,stroke:#929EB2,color:#435269,stroke-dasharray:5 4
     class os,pixel planned
     style core fill:#28477E,stroke:#28477E,color:#FFFFFF
