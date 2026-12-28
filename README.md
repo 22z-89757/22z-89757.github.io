@@ -6,6 +6,7 @@
 - npm ci 安装锁定版本的依赖
 - npm run dev 启动开发服务器
 - npm test 运行核心测试（使用支持直接运行 TypeScript 的 Node.js，建议 22.18+ 或 24+）
+- npm run test:selection 用本机 Chrome 验证首页和文章的文字选择。测试会自动启动并关闭独立的开发服务器。
 - npm run lint 检查代码
 - npm run build 执行类型检查并构建到 dist/
 - npm run preview 本地预览构建产物

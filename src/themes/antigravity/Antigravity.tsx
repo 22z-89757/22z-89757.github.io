@@ -1,4 +1,9 @@
-// Adapted from React Bits Antigravity background (https://reactbits.dev/backgrounds/antigravity)
+/*!
+ * Adapted from React Bits Antigravity (https://reactbits.dev/backgrounds/antigravity)
+ * Copyright (c) 2026 David Haz
+ * MIT + Commons Clause License Condition v1.0
+ * See public/THIRD_PARTY_NOTICES.txt (published at /THIRD_PARTY_NOTICES.txt).
+ */
 // Inspired by the particle field at https://antigravity.google/
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 

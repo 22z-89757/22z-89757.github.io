@@ -1,3 +1,17 @@
+.page {
+  display: contents;
+}
+
+.page[data-page-kind='home'] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.page[data-page-kind='home'] :where(input, textarea, [contenteditable]:not([contenteditable='false']), pre, code) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 .toolbar {
   position: absolute;
   inset: clamp(1rem, 3vw, 2rem) 0 auto;

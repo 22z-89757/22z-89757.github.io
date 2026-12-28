@@ -32,7 +32,11 @@ function ThemeView({ active, page, mounted }: {
   mounted: (active: ActiveTheme) => void
 }) {
   useLayoutEffect(() => mounted(active), [active, mounted])
-  return <active.Root page={page} />
+  return (
+    <div className={styles.page} data-page-kind={page.kind}>
+      <active.Root page={page} />
+    </div>
+  )
 }
 
 function ThemePicker() {
