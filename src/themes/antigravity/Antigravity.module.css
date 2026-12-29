@@ -96,25 +96,14 @@
   outline-offset: 3px;
 }
 
-.postWrap {
-  position: relative;
-  z-index: 1;
-  min-height: 100dvh;
-  padding: max(clamp(6.75rem, 13vw, 8.75rem), var(--page-start, 0px)) 1.25rem 4.5rem;
+.contentPage {
+  padding: max(9rem, var(--page-start, 0px)) 1.5rem 4.5rem;
 }
 
-.article {
-  width: min(44rem, 100%);
+.contentInner {
+  width: min(42rem, 100%);
   margin: 0 auto;
-  padding: clamp(1.75rem, 4.5vw, 3.25rem);
-  border-radius: 1.75rem;
-  border: 1px solid rgba(18, 19, 23, 0.07);
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(8px);
-  box-shadow:
-    0 1px 2px rgba(18, 19, 23, 0.04),
-    0 20px 52px rgba(18, 19, 23, 0.05);
-  animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .articleTitle {
@@ -149,7 +138,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .heroCard,
-  .article {
+  .contentInner {
     animation: none;
   }
 

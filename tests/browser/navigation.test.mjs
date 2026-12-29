@@ -210,4 +210,134 @@ test('统一导航与路由', async t => {
     }
     await page.close()
   })
+
+  await t.test('字符首页主题参数面板的展开、持久化、重置与跨主题自动显隐', async () => {
+    const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1280, height: 720 } })
+    page.setDefaultTimeout(6000)
+    await page.goto(url)
+    await page.getByRole('navigation', { name: '栏目' }).waitFor()
+
+    const toggle = page.getByRole('button', { name: '主题参数' })
+    const speed = page.getByLabel('自转速度')
+    const glyphs = page.getByLabel('符号数量')
+
+    assert.equal(await page.locator('canvas').count(), 1)
+    assert.equal(await page.locator('main button').count(), 0)
+    assert.equal(await toggle.count(), 1)
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+    assert.equal(await speed.count(), 0)
+
+    await toggle.click()
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
+    await speed.waitFor()
+
+    // 320px 窄屏展开面板也不应产生横向溢出
+    await page.setViewportSize({ width: 320, height: 600 })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await page.setViewportSize({ width: 1280, height: 720 })
+
+    await page.keyboard.press('Escape')
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+    assert.equal(await speed.count(), 0)
+
+    await toggle.click()
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
+    await page.locator('main h1').click()
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+    assert.equal(await speed.count(), 0)
+
+    await toggle.click()
+    await speed.fill('1.5')
+    await glyphs.fill('160')
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('awk-blog.theme-params.glyph-orbit')))
+    assert.equal(saved.speed, 1.5)
+    assert.equal(saved.glyphCount, 160)
+
+    await page.reload()
+    await toggle.waitFor()
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+    await toggle.click()
+    assert.equal(await speed.inputValue(), '1.5')
+    assert.equal(await glyphs.inputValue(), '160')
+
+    // 面板展开状态下通过站内链接进入内容页，左下角入口、面板与主页画布应立即卸载
+    await page.getByRole('link', { name: 'Blog', exact: true }).click()
+    await page.locator('main h1').filter({ hasText: 'Blog' }).waitFor()
+    assert.equal(await toggle.count(), 0)
+    assert.equal(await speed.count(), 0)
+    assert.equal(await page.locator('canvas').count(), 0)
+
+    // 返回主页后入口重新出现且保持默认收起，已保存参数仍保留
+    await page.getByRole('link', { name: '返回主页' }).click()
+    await toggle.waitFor()
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+    await toggle.click()
+    assert.equal(await speed.inputValue(), '1.5')
+    assert.equal(await glyphs.inputValue(), '160')
+
+    // 面板展开状态下切换到无参数主题（星点），左下角入口与面板应立即自动隐藏
+    await page.getByRole('button', { name: '星点' }).click()
+    await page.getByRole('button', { name: '星点', pressed: true }).waitFor()
+    assert.equal(await toggle.count(), 0)
+    assert.equal(await speed.count(), 0)
+    assert.equal(await page.locator('canvas').count(), 1)
+
+    // 切回字符主题后入口恢复默认收起，已保存参数仍保留
+    await page.getByRole('button', { name: '字符' }).click()
+    await page.getByRole('button', { name: '字符', pressed: true }).waitFor()
+    await toggle.waitFor()
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+    await toggle.click()
+    assert.equal(await speed.inputValue(), '1.5')
+    assert.equal(await glyphs.inputValue(), '160')
+
+    // 重置后恢复默认并清除持久化键
+    await page.getByRole('button', { name: '重置' }).click()
+    assert.equal(await speed.inputValue(), '1')
+    assert.equal(await glyphs.inputValue(), '84')
+    assert.equal(await page.evaluate(() => localStorage.getItem('awk-blog.theme-params.glyph-orbit')), null)
+
+    await page.reload()
+    await toggle.waitFor()
+    await toggle.click()
+    assert.equal(await speed.inputValue(), '1')
+    assert.equal(await glyphs.inputValue(), '84')
+    await page.close()
+  })
+
+  await t.test('字符与星点主题的内容页解耦：不挂载主页画布且隐藏主题参数入口', async () => {
+    const page = await browser.newPage({ reducedMotion: 'reduce' })
+    page.setDefaultTimeout(6000)
+    await page.goto(url)
+    await page.getByRole('navigation', { name: '栏目' }).waitFor()
+
+    const toggle = page.getByRole('button', { name: '主题参数' })
+    const firstPostPath = 'blog/' + examples.posts[0].id
+    const contentPaths = ['blog', firstPostPath, 'works', 'toys', 'about', 'missing-page']
+
+    for (const [theme, expectsHomeParams] of [['字符', 1], ['星点', 0]]) {
+      await page.goto(url)
+      await page.getByRole('button', { name: theme }).click()
+      await page.getByRole('button', { name: theme, pressed: true }).waitFor()
+      assert.equal(await page.locator('canvas').count(), 1)
+      assert.equal(await toggle.count(), expectsHomeParams)
+
+      for (const path of contentPaths) {
+        await page.goto(url + path)
+        await page.getByRole('button', { name: theme, pressed: true }).waitFor()
+        await page.locator('main h1').waitFor()
+        assert.equal(await page.locator('canvas').count(), 0, `${theme} 主题下 /${path} 不应挂载主页画布`)
+        assert.equal(await toggle.count(), 0, `${theme} 主题下 /${path} 不应显示主题参数按钮`)
+      }
+
+      // Toys 详情页只应保留正文内玩具自身的画布，不含主题背景画布和主题参数入口
+      await page.goto(url + 'toys/glyph-orbit-sphere')
+      await page.getByRole('button', { name: theme, pressed: true }).waitFor()
+      await page.locator('main canvas').waitFor()
+      assert.equal(await page.locator('canvas').count(), 1)
+      assert.equal(await toggle.count(), 0)
+    }
+
+    await page.close()
+  })
 })
