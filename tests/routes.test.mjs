@@ -9,7 +9,7 @@ import examples from '../src/dev/examples.json' with { type: 'json' }
 
 test('五个入口的顺序、地址和反向匹配保持一致', () => {
   assert.deepEqual(items.map(item => [item.label, item.path]), [
-    ['首页', '/'], ['文章', '/blog'], ['作品', '/works'], ['实验室', '/lab'], ['关于', '/about'],
+    ['Home', '/'], ['Blog', '/blog'], ['Works', '/works'], ['Toys', '/toys'], ['About', '/about'],
   ])
   for (const { id, path } of items) {
     assert.equal(href({ kind: id }), path)
@@ -76,4 +76,23 @@ test('旧预览链接按当前数据源解析，预览参数不能启用开发�
   const preview = createContentDatabase(withExamples(empty, examples))
   assert.equal(resolvePage(path, preview).title, '日落之后')
   assert.equal(resolvePage(path, createContentDatabase(empty)).kind, 'not-found')
+})
+
+test('Toys 子路径按标识往返，归属 Toys 栏目且拒绝非法路径', () => {
+  const db = createContentDatabase(empty)
+  const target = { kind: 'toy', slug: 'glyph-orbit-sphere' }
+  assert.equal(href(target), '/toys/glyph-orbit-sphere')
+  for (const path of ['/toys/glyph-orbit-sphere', '/toys/glyph-orbit-sphere/']) {
+    assert.deepEqual(matchPath(path), target)
+    const page = resolvePage(path, db)
+    assert.equal(page.kind, 'toy')
+    assert.equal(page.toy.id, 'glyph-orbit-sphere')
+    assert.equal(activeSection(page), 'toys')
+    assert.equal(pageTitle(page), '字符星尘球壳')
+  }
+  assert.equal(resolvePage('/toys/missing-toy', db).kind, 'not-found')
+  for (const bad of ['/toys//', '/toys/a/b', '/toys/A']) {
+    assert.equal(matchPath(bad), null, bad)
+  }
+  assert.throws(() => href({ kind: 'toy', slug: '../x' }), /无效玩具标识/)
 })

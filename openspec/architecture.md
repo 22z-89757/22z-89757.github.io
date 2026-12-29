@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart TB
-    home("默认界面<br/>栏目入口与返回") --> core
+    glyphOrbit("字符界面<br/>默认首屏 · 栏目入口与返回") --> core
     antigravity("星点界面<br/>栏目入口与返回") --> core
     os("AWK OS<br/>规划中") -.-> core
     pixel("Pixel World<br/>规划中") -.-> core
@@ -13,7 +13,7 @@ flowchart TB
     core <-->|导航与前进后退| browser("浏览器<br/>地址与历史记录")
 
     classDef theme fill:#EFF5FF,stroke:#7397D4,color:#173A70
-    class home,antigravity,browser theme
+    class glyphOrbit,antigravity,browser theme
     classDef planned fill:#F6F7FA,stroke:#929EB2,color:#435269,stroke-dasharray:5 4
     class os,pixel planned
     style core fill:#28477E,stroke:#28477E,color:#FFFFFF
@@ -22,7 +22,7 @@ flowchart TB
 
 `App` 组装界面注册表，在 `ThemeHost` 外提供共享内容库和导航上下文。核心根据地址解析出 `page` 和当前栏目。主题决定如何展示栏目入口和返回链接，`ThemeHost` 独立提供切换器。切换主题不写入历史，前进后退不改变主题。
 
-正式数据来自 [content/](../content/)，示例文章和专用分类只在开发环境提供。构建时校验正式内容，并按同一套路由为五个入口和已有文章生成静态页面入口。
+正式数据来自 [content/](../content/)，示例文章和专用分类只在开发环境提供。构建时校验正式内容，并按同一套路由为五个入口、已有文章和 Toys 条目生成静态页面入口。
 
 `ThemeHost` 根据 `page.kind` 统一处理文字选择。所有主题的首页展示文字默认不可选，文本框、可编辑内容和代码仍可选。文章页保留浏览器原有的选择与复制行为。
 

@@ -22,8 +22,8 @@ export function Example() {
       <button onClick={() => navigate({ kind: 'works' })}>图标</button>
       <SiteLink to={{ kind: 'works' }}>链接</SiteLink>
       <SiteLink to={{ kind: 'post', slug: 'afterglow' }}>直达文章</SiteLink>
-      <SiteLink to={{ kind: 'lab' }} download>下载</SiteLink>
-      <SiteLink to={{ kind: 'lab' }} target="_blank">新窗口</SiteLink>
+      <SiteLink to={{ kind: 'toys' }} download>下载</SiteLink>
+      <SiteLink to={{ kind: 'toys' }} target="_blank">新窗口</SiteLink>
       <a href="https://example.org/">外链</a>
       <a href="#detail">锚点</a>
       <div id="detail">详情</div>

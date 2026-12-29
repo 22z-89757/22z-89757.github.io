@@ -16,10 +16,14 @@ export function HomeLinks() {
 export function ReturnLink() {
   const { page } = useNavigation()
   if (page.kind === 'not-found' || page.kind === 'home') return null
-  const post = page.kind === 'post'
+  const target = page.kind === 'post'
+    ? { kind: 'blog' as const, label: '返回 Blog' }
+    : page.kind === 'toy'
+      ? { kind: 'toys' as const, label: '返回 Toys' }
+      : { kind: 'home' as const, label: '返回主页' }
   return (
-    <SiteLink className={styles.back} to={{ kind: post ? 'blog' : 'home' }}>
-      <span aria-hidden="true">←</span>{post ? '返回文章列表' : '返回主页'}
+    <SiteLink className={styles.back} to={{ kind: target.kind }}>
+      <span aria-hidden="true">←</span>{target.label}
     </SiteLink>
   )
 }

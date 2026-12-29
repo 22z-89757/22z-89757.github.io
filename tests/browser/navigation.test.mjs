@@ -58,10 +58,10 @@ test('统一导航与路由', async t => {
     await page.goto(url)
     const nav = page.getByRole('navigation', { name: '栏目' })
     await nav.waitFor()
-    const labels = ['文章', '作品', '实验室', '关于']
+    const labels = ['Blog', 'Works', 'Toys', 'About']
     const back = page.getByRole('link', { name: '返回主页' })
     const picker = page.getByRole('group', { name: '切换界面' })
-    for (const theme of ['默认', '星点']) {
+    for (const theme of ['字符', '星点']) {
       await page.getByRole('button', { name: theme }).click()
       await page.getByRole('button', { name: theme, pressed: true }).waitFor()
       assert.deepEqual(await nav.locator('a').allTextContents(), labels)
@@ -124,7 +124,7 @@ test('统一导航与路由', async t => {
       window.currentDocument = true
       return history.length
     })
-    await page.getByRole('link', { name: '文章', exact: true }).click()
+    await page.getByRole('link', { name: 'Blog', exact: true }).click()
     const post = examples.posts[0]
     const entry = page.getByRole('link', { name: post.title, exact: true })
     await entry.click()
@@ -133,7 +133,7 @@ test('统一导航与路由', async t => {
     await page.getByRole('button', { name: '星点' }).click()
     const active = page.getByRole('button', { name: '星点', pressed: true })
     await active.waitFor()
-    assert.equal(await page.getByRole('link', { name: '返回文章列表' }).getAttribute('href'), '/blog')
+    assert.equal(await page.getByRole('link', { name: '返回 Blog' }).getAttribute('href'), '/blog')
     assert.equal(await page.locator('article p').last().textContent(), post.body)
     assert.equal(page.url(), address)
     assert.equal(await page.evaluate(() => history.length), initial + 2)
@@ -167,17 +167,17 @@ test('统一导航与路由', async t => {
     await star.click()
     await page.locator('button[aria-busy=true]').waitFor()
     try {
-      await page.getByRole('link', { name: '返回文章列表' }).click()
+      await page.getByRole('link', { name: '返回 Blog' }).click()
       await page.getByRole('link', { name: '返回主页' }).click()
-      await page.getByRole('link', { name: '作品', exact: true }).click()
-      await page.locator('main h1').filter({ hasText: '作品' }).waitFor()
+      await page.getByRole('link', { name: 'Works', exact: true }).click()
+      await page.locator('main h1').filter({ hasText: 'Works' }).waitFor()
     } finally {
       gate.resolve()
     }
     const active = page.getByRole('button', { name: '星点', pressed: true })
     await active.waitFor()
     assert.equal(page.url(), url + 'works')
-    assert.equal(await page.locator('main h1').innerText(), '作品')
+    assert.equal(await page.locator('main h1').innerText(), 'Works')
     assert.equal(await page.getByRole('link', { name: '返回主页' }).getAttribute('href'), '/')
     await page.goBack()
     await page.getByRole('navigation', { name: '栏目' }).waitFor()
@@ -198,7 +198,7 @@ test('统一导航与路由', async t => {
     page.setDefaultTimeout(6000)
     for (const [bad, label, path] of [
       ['missing?x=1#test', '返回首页', ''],
-      ['blog/no-such-post', '文章列表', 'blog'],
+      ['blog/no-such-post', 'Blog', 'blog'],
       ['blog/echo/extra', '返回首页', ''],
     ]) {
       await page.goto(url + bad)

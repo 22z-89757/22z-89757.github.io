@@ -10,11 +10,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  border-bottom: 1px solid #15162524;
+  border-bottom: 1px solid var(--section-border, #15162524);
   padding-bottom: 2rem;
 }
 
-.section svg {
+.emblem {
   width: clamp(3.5rem, 12vw, 5.5rem);
   color: var(--accent);
   flex: none;
@@ -37,11 +37,128 @@
 .section h2 { font-size: 1.35rem; font-weight: 600; }
 .section header + :is(h2, p) { margin-top: 2rem; }
 .section h2 + p { margin-top: .5rem; }
-.section > p, .project p { color: #555560; }
+.section > p, .project p { color: var(--section-muted, #555560); }
 
 .row, .project {
   padding: 1.35rem 0;
-  border-bottom: 1px solid #1516251a;
+  border-bottom: 1px solid var(--section-border-subtle, #1516251a);
+}
+
+.toyGrid {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15.5rem, 100%), 1fr));
+  gap: 1.1rem;
+}
+
+.toyCard,
+.toyPlaceholder {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--section-border, #1516251f);
+  background: var(--section-surface, rgba(255, 255, 255, 0.58));
+  text-decoration: none;
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.section .toyCard:hover {
+  border-color: var(--accent);
+  background: var(--section-surface-hover, rgba(255, 255, 255, 0.92));
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+  text-decoration: none;
+  color: inherit;
+}
+
+.section .toyCard:hover h2,
+.section .toyCard:hover .arrow {
+  color: var(--accent);
+}
+
+.toyCardMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.toyTag {
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--section-border, #1516251c);
+  color: var(--section-muted, #555560);
+  font: 500 0.72rem/1.4 ui-monospace, monospace;
+  letter-spacing: 0.04em;
+}
+
+.toyThumb {
+  margin-top: 0.85rem;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 0.7rem;
+  overflow: hidden;
+  background: #000000;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.toyThumb svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.toyCard h2 {
+  margin-top: 0.9rem;
+  font-size: 1.15rem;
+  font-weight: 620;
+  color: var(--section-heading, #18181b);
+}
+
+.toyCard p {
+  margin-top: 0.4rem;
+  color: var(--section-muted, #555560);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.toyPlaceholder {
+  justify-content: space-between;
+  border-style: dashed;
+  background: transparent;
+  color: var(--section-muted, #71717a);
+}
+
+.toyPlaceholder p {
+  margin-top: 2rem;
+  font-size: 0.88rem;
+  color: var(--section-muted, #8a8a96);
+}
+
+.toyDetail {
+  margin-top: 1.6rem;
+}
+
+.toyDesc {
+  color: var(--section-muted, #555560);
+  font-size: 0.96rem;
+}
+
+@media (max-width: 560px) {
+  .toyPlaceholder {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toyCard {
+    transition: none;
+  }
+
+  .toyCard:hover {
+    transform: none;
+  }
 }
 
 .row {

@@ -1,5 +1,6 @@
 import type { ContentDatabase } from '../content/database.ts'
 import type { Items } from '../content/types.ts'
+import { findToy, toys, type ToyMeta } from '../toys/toys.ts'
 import { items, matchPath, type Section } from './routes.ts'
 
 export type Page = Readonly<
@@ -7,7 +8,8 @@ export type Page = Readonly<
   | { kind: 'blog'; posts: readonly Items['posts'][] }
   | { kind: 'post'; slug: string; title: string; body: string }
   | { kind: 'works'; projects: readonly Items['projects'][] }
-  | { kind: 'lab' }
+  | { kind: 'toys'; toys: readonly ToyMeta[] }
+  | { kind: 'toy'; toy: ToyMeta }
   | ({ kind: 'about' } & ContentDatabase['site'])
   | { kind: 'not-found' }
 >
@@ -24,8 +26,12 @@ export function resolvePage(pathname: string, db: ContentDatabase): Page {
       return { kind: 'blog', posts: db.list('posts') }
     case 'works':
       return { kind: 'works', projects: db.list('projects') }
-    case 'lab':
-      return { kind: 'lab' }
+    case 'toys':
+      return { kind: 'toys', toys }
+    case 'toy': {
+      const toy = findToy(target.slug)
+      return toy ? { kind: 'toy', toy } : { kind: 'not-found' }
+    }
     case 'post': {
       const post = db.get('posts', target.slug)
       return post
@@ -37,11 +43,14 @@ export function resolvePage(pathname: string, db: ContentDatabase): Page {
 
 export function activeSection(page: Page): Section | null {
   if (page.kind === 'not-found') return null
-  return page.kind === 'post' ? 'blog' : page.kind
+  if (page.kind === 'post') return 'blog'
+  if (page.kind === 'toy') return 'toys'
+  return page.kind
 }
 
 export function pageTitle(page: Page) {
   if (page.kind === 'not-found') return '未找到页面'
   if (page.kind === 'post') return page.title
+  if (page.kind === 'toy') return page.toy.title
   return items.find(item => item.id === page.kind)!.label
 }

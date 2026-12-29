@@ -1,0 +1,117 @@
+.wrap {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 36rem;
+  background: #000000;
+  border-radius: 1rem;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 12px 32px rgba(15, 23, 42, 0.08);
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--section-border, #1516251c);
+  background: var(--section-surface, rgba(255, 255, 255, 0.65));
+  font-size: 0.82rem;
+}
+
+.actions,
+.sliders {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+}
+
+.button {
+  appearance: none;
+  border: 1px solid var(--section-border, #15162524);
+  background: var(--section-surface-hover, #ffffff);
+  color: var(--section-heading, #18181b);
+  border-radius: 0.5rem;
+  padding: 0.32rem 0.72rem;
+  font: 500 0.8rem/1.4 inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.button:hover {
+  border-color: var(--accent, #4f46e5);
+  color: var(--accent, #4f46e5);
+}
+
+.button[aria-pressed='true'] {
+  background: var(--section-heading, #18181b);
+  border-color: var(--section-heading, #18181b);
+  color: var(--section-button-active-text, #ffffff);
+}
+
+.button:focus-visible,
+.slider input:focus-visible {
+  outline: 2px solid var(--accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--section-muted, #52525b);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+}
+
+.slider input {
+  width: 4.5rem;
+  accent-color: var(--accent, #4f46e5);
+  cursor: pointer;
+}
+
+.hint {
+  margin-left: auto;
+  color: var(--section-muted, #71717a);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+}
+
+@media (max-width: 520px) {
+  .controls {
+    padding: 0.65rem 0.75rem;
+  }
+
+  .hint {
+    margin-left: 0;
+    width: 100%;
+  }
+}

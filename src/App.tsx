@@ -6,14 +6,14 @@ import NavigationProvider from './core/navigation/NavigationProvider'
 import { useNavigation } from './core/navigation/useNavigation'
 import { createRegistry } from './core/themes'
 import { ContentContext } from './core/useContent'
-import DefaultTheme from './themes/default'
+import GlyphOrbitTheme from './themes/glyph-orbit'
 
 const content = validateContent(contentFiles)
 const db = createContentDatabase(import.meta.env.DEV
   ? withExamples(content, (await import('./dev/examples.json')).default)
   : content)
 const registry = createRegistry(
-  { id: 'default', label: '默认', Root: DefaultTheme },
+  { id: 'glyph-orbit', label: '字符', Root: GlyphOrbitTheme },
   [{ id: 'antigravity', label: '星点', load: () => import('./themes/antigravity') }],
 )
 

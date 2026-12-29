@@ -38,7 +38,7 @@
   align-items: center;
   gap: .45rem;
   min-height: var(--control-height);
-  color: #444450;
+  color: var(--nav-back-color, #444450);
   font-size: .9rem;
   font-weight: 500;
 }

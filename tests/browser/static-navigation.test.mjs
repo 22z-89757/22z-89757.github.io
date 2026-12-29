@@ -52,7 +52,7 @@ async function verifyStaticPages(t, dist) {
   })
   const heading = page.locator('main h1')
   for (const [path, title] of [
-    ['/', site.name], ['/blog', '文章'], ['/works', '作品'], ['/lab', '实验室'], ['/about', '关于'],
+    ['/', site.name], ['/blog', 'Blog'], ['/works', 'Works'], ['/toys', 'Toys'], ['/toys/glyph-orbit-sphere', '字符星尘球壳'], ['/about', 'About'],
     ['/blog/route-test', post.title],
   ]) {
     const suffix = path === '/blog/route-test' ? '?from=share#article' : ''
@@ -72,18 +72,18 @@ async function verifyStaticPages(t, dist) {
   await page.getByRole('button', { name: '星点', pressed: true }).waitFor()
   for (const ext of ['.js', '.css']) assert.ok(assets.some(url => url.includes('antigravity') && url.endsWith(ext)))
   assert.equal(await heading.textContent(), post.title)
-  await page.getByRole('link', { name: '返回文章列表' }).click()
+  await page.getByRole('link', { name: '返回 Blog' }).click()
   assert.equal(page.url(), origin + '/blog')
   await page.getByRole('link', { name: '返回主页' }).click()
   assert.equal(page.url(), origin + '/')
-  assert.deepEqual(await page.locator('nav a').allTextContents(), ['文章', '作品', '实验室', '关于'])
+  assert.deepEqual(await page.locator('nav a').allTextContents(), ['Blog', 'Works', 'Toys', 'About'])
   for (const path of ['/missing', '/blog/afterglow?preview=1#article', '/blog/route-test/extra']) {
     assert.equal((await page.goto(origin + path)).status(), 404)
     assert.equal(await heading.textContent(), '未找到页面')
     assert.equal(page.url(), origin + path)
     assert.equal(await page.locator('main a').count(), 2)
   }
-  await page.getByRole('link', { name: '文章列表' }).click()
+  await page.getByRole('link', { name: 'Blog' }).click()
   await page.getByRole('link', { name: post.title }).waitFor()
   assert.deepEqual(errors, [])
   const notices = await fetch(origin + '/THIRD_PARTY_NOTICES.txt')
@@ -107,7 +107,7 @@ test('独立构建静态入口', async t => {
 
   await compile([])
   const index = await read('index.html')
-  for (const entry of ['blog/index.html', 'works/index.html', 'lab/index.html', 'about/index.html', '404.html']) {
+  for (const entry of ['blog/index.html', 'works/index.html', 'toys/index.html', 'toys/glyph-orbit-sphere/index.html', 'about/index.html', '404.html']) {
     assert.equal(await read(entry), index)
   }
   assert.deepEqual(await readdir(join(dist, 'blog')), ['index.html'])

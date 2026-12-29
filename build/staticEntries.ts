@@ -3,12 +3,14 @@ import { join } from 'node:path'
 import type { Plugin } from 'vite'
 import type { ContentFiles } from '../src/core/content/types.ts'
 import { validateContent } from '../src/core/content/validate.ts'
+import { toys } from '../src/core/toys/toys.ts'
 import { href, items } from '../src/core/navigation/routes.ts'
 
 function entryFiles(posts: readonly { id: string }[]) {
   const routes = [
     ...items.filter(item => item.id !== 'home').map(item => item.path),
     ...posts.map(post => href({ kind: 'post', slug: post.id })),
+    ...toys.map(toy => href({ kind: 'toy', slug: toy.id })),
   ]
   const paths = new Set(['index.html', '404.html'])
   for (const route of routes) {
