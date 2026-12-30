@@ -8,6 +8,7 @@ import SiteLink from '../../src/core/navigation/SiteLink'
 import { useNavigation } from '../../src/core/navigation/useNavigation'
 import { HomeLinks, ReturnLink } from '../../src/themes/shared/Navigation'
 import ThemeHost from '../../src/core/ThemeHost'
+import GlobalUI from '../../src/global-ui/GlobalUI'
 import { createRegistry } from '../../src/core/themes'
 import examples from '../../src/dev/examples.json'
 
@@ -35,7 +36,7 @@ const registry = createRegistry({ id: 'single', label: '测试', Root: Example }
 
 function SingleTheme() {
   const { page } = useNavigation()
-  return <ThemeHost registry={registry} page={page} />
+  return <ThemeHost registry={registry} page={page} layout={GlobalUI} />
 }
 
 createRoot(document.getElementById('root')!).render(

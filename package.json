@@ -9,6 +9,8 @@
     "lint": "oxlint",
     "test": "node --test tests/*.test.mjs",
     "test:selection": "node --test tests/browser/selection.test.mjs",
+    "test:responsive": "node --test tests/browser/responsive.test.mjs",
+    "test:planet": "node --test tests/browser/planet-return.test.mjs",
     "test:navigation": "node --test tests/browser/navigation.test.mjs tests/browser/static-navigation.test.mjs",
     "preview": "vite preview"
   },

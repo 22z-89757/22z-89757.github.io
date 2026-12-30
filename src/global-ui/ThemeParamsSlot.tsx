@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import {
   useThemeParamsSlotContext,
   type ThemeParamsAppearance,
-} from './useThemeParams'
+} from './paramsSlot'
 
 type ThemeParamsSlotProps = {
   title: string

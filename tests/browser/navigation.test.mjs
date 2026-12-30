@@ -61,7 +61,8 @@ test('统一导航与路由', async t => {
     const labels = ['Blog', 'Works', 'Toys', 'About']
     const back = page.getByRole('link', { name: '返回主页' })
     const picker = page.getByRole('group', { name: '切换界面' })
-    for (const theme of ['字符', '星点']) {
+    const originalPicker = await picker.elementHandle()
+    for (const theme of ['像素', '星点']) {
       await page.getByRole('button', { name: theme }).click()
       await page.getByRole('button', { name: theme, pressed: true }).waitFor()
       assert.deepEqual(await nav.locator('a').allTextContents(), labels)
@@ -78,6 +79,7 @@ test('统一导航与路由', async t => {
         assert.ok((await page.title()).startsWith(label + ' · '))
         const left = await back.boundingBox()
         const right = await picker.boundingBox()
+        assert.ok(await picker.evaluate((node, original) => node === original, originalPicker))
         assert.ok(left.x + left.width < right.x)
         assert.ok(right.y + right.height < (await page.locator('main h1').boundingBox()).y)
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
@@ -88,6 +90,35 @@ test('统一导航与路由', async t => {
         assert.equal(page.url(), url)
       }
     }
+    await page.close()
+  })
+
+  await t.test('场景渲染失败后全局选择器保留，提示可重试且旧参数不残留', async () => {
+    const page = await browser.newPage({ reducedMotion: 'reduce' })
+    page.setDefaultTimeout(6000)
+    await page.route('**/src/themes/antigravity/index.tsx*', route => route.fulfill({
+      contentType: 'text/javascript',
+      body: `export default function Scene() {
+        if (!window.sceneReady) throw new Error('场景尚未就绪')
+        return '场景已恢复'
+      }`,
+    }))
+    await page.goto(url)
+    const picker = page.getByRole('group', { name: '切换界面' })
+    const original = await picker.elementHandle()
+    const params = page.getByRole('button', { name: 'THEME PARAMS' })
+    await params.click()
+    await picker.getByRole('button', { name: '星点' }).click()
+    const retry = page.getByRole('alert').getByRole('button', { name: '重试' })
+    await retry.waitFor()
+    await picker.getByRole('button', { name: '像素', pressed: true }).waitFor()
+    assert.equal(await params.getAttribute('aria-expanded'), 'false')
+    await page.evaluate(() => { window.sceneReady = true })
+    await retry.click()
+    await page.getByText('场景已恢复').waitFor()
+    assert.ok(await picker.evaluate((node, before) => node === before, original))
+    assert.equal(await page.getByRole('alert').count(), 0)
+    assert.equal(await params.count(), 0)
     await page.close()
   })
 
@@ -211,17 +242,17 @@ test('统一导航与路由', async t => {
     await page.close()
   })
 
-  await t.test('字符首页主题参数面板的展开、持久化、重置与跨主题自动显隐', async () => {
+  await t.test('像素首页主题参数面板的展开、持久化、重置与跨主题自动显隐', async () => {
     const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1280, height: 720 } })
     page.setDefaultTimeout(6000)
     await page.goto(url)
     await page.getByRole('navigation', { name: '栏目' }).waitFor()
 
-    const toggle = page.getByRole('button', { name: '主题参数' })
-    const speed = page.getByLabel('自转速度')
-    const glyphs = page.getByLabel('符号数量')
+    const toggle = page.getByRole('button', { name: 'THEME PARAMS' })
+    const speed = page.getByLabel('公转流速')
+    const pixel = page.getByLabel('像素粒度')
 
-    assert.equal(await page.locator('canvas').count(), 1)
+    assert.equal(await page.locator('canvas').count(), 2)
     assert.equal(await page.locator('main button').count(), 0)
     assert.equal(await toggle.count(), 1)
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
@@ -248,17 +279,17 @@ test('统一导航与路由', async t => {
 
     await toggle.click()
     await speed.fill('1.5')
-    await glyphs.fill('160')
-    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('awk-blog.theme-params.glyph-orbit')))
+    await pixel.fill('4')
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('awk-blog.theme-params.dither-planet')))
     assert.equal(saved.speed, 1.5)
-    assert.equal(saved.glyphCount, 160)
+    assert.equal(saved.pixelSize, 4)
 
     await page.reload()
     await toggle.waitFor()
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
     await toggle.click()
     assert.equal(await speed.inputValue(), '1.5')
-    assert.equal(await glyphs.inputValue(), '160')
+    assert.equal(await pixel.inputValue(), '4')
 
     // 面板展开状态下通过站内链接进入内容页，左下角入口、面板与主页画布应立即卸载
     await page.getByRole('link', { name: 'Blog', exact: true }).click()
@@ -273,7 +304,7 @@ test('统一导航与路由', async t => {
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
     await toggle.click()
     assert.equal(await speed.inputValue(), '1.5')
-    assert.equal(await glyphs.inputValue(), '160')
+    assert.equal(await pixel.inputValue(), '4')
 
     // 面板展开状态下切换到无参数主题（星点），左下角入口与面板应立即自动隐藏
     await page.getByRole('button', { name: '星点' }).click()
@@ -282,44 +313,44 @@ test('统一导航与路由', async t => {
     assert.equal(await speed.count(), 0)
     assert.equal(await page.locator('canvas').count(), 1)
 
-    // 切回字符主题后入口恢复默认收起，已保存参数仍保留
-    await page.getByRole('button', { name: '字符' }).click()
-    await page.getByRole('button', { name: '字符', pressed: true }).waitFor()
+    // 切回像素主题后入口恢复默认收起，已保存参数仍保留
+    await page.getByRole('button', { name: '像素' }).click()
+    await page.getByRole('button', { name: '像素', pressed: true }).waitFor()
     await toggle.waitFor()
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
     await toggle.click()
     assert.equal(await speed.inputValue(), '1.5')
-    assert.equal(await glyphs.inputValue(), '160')
+    assert.equal(await pixel.inputValue(), '4')
 
     // 重置后恢复默认并清除持久化键
     await page.getByRole('button', { name: '重置' }).click()
     assert.equal(await speed.inputValue(), '1')
-    assert.equal(await glyphs.inputValue(), '84')
-    assert.equal(await page.evaluate(() => localStorage.getItem('awk-blog.theme-params.glyph-orbit')), null)
+    assert.equal(await pixel.inputValue(), '2')
+    assert.equal(await page.evaluate(() => localStorage.getItem('awk-blog.theme-params.dither-planet')), null)
 
     await page.reload()
     await toggle.waitFor()
     await toggle.click()
     assert.equal(await speed.inputValue(), '1')
-    assert.equal(await glyphs.inputValue(), '84')
+    assert.equal(await pixel.inputValue(), '2')
     await page.close()
   })
 
-  await t.test('字符与星点主题的内容页解耦：不挂载主页画布且隐藏主题参数入口', async () => {
+  await t.test('像素与星点主题的内容页解耦：不挂载主页画布且隐藏主题参数入口', async () => {
     const page = await browser.newPage({ reducedMotion: 'reduce' })
     page.setDefaultTimeout(6000)
     await page.goto(url)
     await page.getByRole('navigation', { name: '栏目' }).waitFor()
 
-    const toggle = page.getByRole('button', { name: '主题参数' })
+    const toggle = page.getByRole('button', { name: 'THEME PARAMS' })
     const firstPostPath = 'blog/' + examples.posts[0].id
     const contentPaths = ['blog', firstPostPath, 'works', 'toys', 'about', 'missing-page']
 
-    for (const [theme, expectsHomeParams] of [['字符', 1], ['星点', 0]]) {
+    for (const [theme, expectsHomeCanvases, expectsHomeParams] of [['像素', 2, 1], ['星点', 1, 0]]) {
       await page.goto(url)
       await page.getByRole('button', { name: theme }).click()
       await page.getByRole('button', { name: theme, pressed: true }).waitFor()
-      assert.equal(await page.locator('canvas').count(), 1)
+      assert.equal(await page.locator('canvas').count(), expectsHomeCanvases)
       assert.equal(await toggle.count(), expectsHomeParams)
 
       for (const path of contentPaths) {

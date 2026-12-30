@@ -5,6 +5,7 @@ export type ThemeControls = {
   options: readonly ThemeOption[]
   activeId: string
   pendingId?: string
+  failedId?: string
   switchTo: (id: string) => void
 }
 

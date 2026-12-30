@@ -56,6 +56,10 @@
   color: #121317;
 }
 
+.title::first-letter {
+  text-transform: uppercase;
+}
+
 .status {
   margin: 1.15rem auto 0;
   max-width: 30rem;

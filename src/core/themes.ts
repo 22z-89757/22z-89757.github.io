@@ -1,9 +1,10 @@
-import type { ComponentType } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import type { Page } from './navigation/page'
 
 export type { Page } from './navigation/page'
 
 export type ThemeProps = { page: Page }
+export type ThemeLayoutProps = { pageKind: Page['kind']; children: ReactNode }
 export type ThemeRoot = ComponentType<ThemeProps>
 export type ThemeOption = Readonly<{ id: string; label: string }>
 export type ThemeEntry = ThemeOption & {

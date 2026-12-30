@@ -1,12 +1,14 @@
-﻿# 22z-89757 个人网站
+﻿# awk's land 个人网站
 
 使用 Vite、React、TypeScript、Tailwind CSS 和 Framer Motion。
-默认首页在 [src/themes/default/index.tsx](src/themes/default/index.tsx)，界面注册在 [src/App.tsx](src/App.tsx)，全局样式在 `src/index.css`。详见[架构图](openspec/architecture.md)。
+默认首页在 [src/themes/dither-planet/index.tsx](src/themes/dither-planet/index.tsx)，界面注册在 [src/App.tsx](src/App.tsx)，全局样式在 `src/index.css`。详见[架构图](openspec/architecture.md)。
 
 - npm ci 安装锁定版本的依赖
 - npm run dev 启动开发服务器
 - npm test 运行核心测试（使用支持直接运行 TypeScript 的 Node.js，建议 22.18+ 或 24+）
 - npm run test:selection 用本机 Chrome 验证首页和文章的文字选择。测试会自动启动并关闭独立的开发服务器。
+- npm run test:responsive 用本机 Chrome 验证两个主题的布局断点、触屏导航、动画偏好和画布清理。
+- npm run test:planet 用本机 Chrome 验证像素行星在拖拽松手 5 秒后平滑回正，再次拖拽会重新计时。
 - npm run test:navigation 用本机 Chrome 验证导航、历史记录和主题切换，并在独立构建的静态站点上检查直达、刷新和 404。
 - npm run lint 检查代码
 - npm run build 执行类型检查并构建到 dist/
@@ -24,7 +26,9 @@
 
 运行 `npm run dev`，从首页点「文章」进入《日落之后》，在右上角切换到「星点」后刷新。地址和文章保持不变。点左上角的「返回文章列表」，再点「返回主页」。直接打开示例链接 `/blog/afterglow?preview=1#article` 也能逐级返回。正式版不包含开发样例，失效地址会显示未找到页面。
 
-主题自行决定栏目入口和返回链接的位置。默认与星点共用 [HomeLinks 和 ReturnLink](src/themes/shared/Navigation.tsx)。首页只列出四个栏目，栏目页只显示「返回主页」，文章页显示「返回文章列表」。主题切换器由 `ThemeHost` 提供，只有一个主题时自动隐藏。
+主题自行决定栏目入口和返回链接的位置。首页只列出四个栏目，栏目页只显示「返回主页」，文章页显示「返回文章列表」。
+
+[全局 UI](src/global-ui/GlobalUI.tsx) 在场景切换时保持挂载，统一提供右上角主题选择器、左下角参数面板和加载失败提示。只有一个主题时自动隐藏选择器。主题可用 [ThemeParamsSlot](src/global-ui/ThemeParamsSlot.tsx) 提供专属控件，用 [useThemeParamsState](src/core/useThemeParams.ts) 按主题保存参数。未注册控件时隐藏参数入口。
 
 新主题可通过 [useNavigation](src/core/navigation/useNavigation.ts) 读取 `items` 和 `activeId`。文章详情的当前栏目是 `blog`，未找到页为 `null`。普通站内链接使用 [SiteLink](src/core/navigation/SiteLink.tsx)，外链、下载和纯锚点保留原生链接。
 

@@ -55,14 +55,14 @@ test('按页面类型控制文字选择', async t => {
       await button.click()
       await page.getByRole('button', { name, pressed: true }).waitFor()
     }
-    for (const name of ['字符', '星点']) {
+    for (const name of ['像素', '星点']) {
       await switchTheme(name)
       await checkDisplayText(page, page.locator('main h1'))
       await checkDisplayText(page, page.locator('main p'))
     }
     await page.getByRole('link', { name: 'Blog', exact: true }).click()
     await page.getByRole('link', { name: '日落之后', exact: true }).click()
-    for (const name of ['星点', '字符']) {
+    for (const name of ['星点', '像素']) {
       await switchTheme(name)
       await checkSelectable(page.locator('article h1'))
       await checkSelectable(page.locator('article p').last())

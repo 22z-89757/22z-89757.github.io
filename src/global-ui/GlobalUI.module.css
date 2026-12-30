@@ -1,0 +1,186 @@
+.host {
+  position: relative;
+  --toolbar-top: clamp(1rem, 3vw, 2rem);
+  --toolbar-side: clamp(1rem, 4vw, 3rem);
+  --control-height: 2.9rem;
+  --page-start: calc(var(--toolbar-top) + max(var(--toolbar-height, 0px), var(--control-height)) + 1.5rem);
+}
+
+.toolbar {
+  position: absolute;
+  top: var(--toolbar-top);
+  right: var(--toolbar-side);
+  z-index: 1;
+  max-width: calc(100% - 8rem - 2 * var(--toolbar-side));
+  padding: 4px;
+  border-radius: 1.6rem;
+  background: #fff;
+  color: #474751;
+  box-shadow: 0 0 0 1px #18182a12, 0 4px 20px #18182a0c;
+}
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  border-radius: 2rem;
+  background: #f0f0f3;
+}
+
+.picker button {
+  padding: .55rem clamp(.65rem, 3vw, 1rem);
+  border-radius: inherit;
+  font-size: .875rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.picker button:hover { background: #f2f2fa; }
+.picker button[aria-pressed='true'] { background: #1b1b24; color: #fff; }
+.picker button:focus-visible { outline: 2px solid #6562e8; outline-offset: 2px; }
+.picker button[aria-busy='true'] { color: #5146cb; background: #eeedff; cursor: progress; }
+
+.alert {
+  position: fixed;
+  z-index: 2;
+  inset: auto 0 2rem;
+  width: fit-content;
+  margin: auto;
+  padding: .75rem 1.25rem;
+  border-radius: .75rem;
+  background: #1b1b24;
+  color: #fff;
+}
+
+.alert button { margin-left: 1.5rem; text-decoration: underline; cursor: pointer; }
+
+.paramsDock {
+  --params-toggle-fg: #c8d2e6;
+  --params-toggle-active-fg: #ffffff;
+  --params-panel-bg: rgba(10, 12, 18, 0.94);
+  --params-border: rgba(206, 220, 250, 0.16);
+  --params-muted: #9ba7c2;
+  --params-shadow: 0 18px 44px rgba(0, 0, 0, 0.62);
+  position: fixed;
+  bottom: var(--toolbar-top);
+  left: var(--toolbar-side);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.paramsDock[data-appearance='light'] {
+  --params-toggle-fg: #4b4f5e;
+  --params-toggle-active-fg: #111318;
+  --params-panel-bg: rgba(255, 255, 255, 0.94);
+  --params-border: rgba(24, 24, 42, 0.14);
+  --params-muted: #5a5d6c;
+  --params-shadow: 0 16px 38px rgba(15, 23, 42, 0.14);
+}
+
+.paramsToggle {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  min-height: 2rem;
+  padding: 0 0 0.25rem;
+  border: 0;
+  background: transparent;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--params-toggle-fg);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.paramsGear {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+/* 向下扩展触控区域，保持上方参数面板的位置。 */
+.paramsToggle::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 -0.75rem;
+}
+
+.paramsToggle::before {
+  content: '';
+  position: absolute;
+  inset: auto 0.1rem -0.06rem;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform 0.18s ease-out;
+}
+
+.paramsToggle:is(:hover, :focus-visible),
+.paramsToggle[aria-expanded='true'] {
+  color: var(--params-toggle-active-fg);
+}
+
+.paramsToggle:is(:hover, :focus-visible)::before,
+.paramsToggle[aria-expanded='true']::before {
+  transform: scaleX(1);
+}
+
+.paramsToggle:focus-visible {
+  outline: 2px solid #6562e8;
+  outline-offset: 4px;
+  border-radius: 0.2rem;
+}
+
+.paramsPanel {
+  width: min(18.5rem, calc(100vw - 2 * var(--toolbar-side)));
+  padding: 0.95rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--params-border);
+  background: var(--params-panel-bg);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--params-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+.paramsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--params-border);
+}
+
+.paramsTitle {
+  font: 600 0.74rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--params-muted);
+}
+
+.paramsActions {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.paramsBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paramsToggle,
+  .paramsToggle::before {
+    transition: none;
+  }
+}

@@ -6,6 +6,7 @@
  */
 // Inspired by the particle field at https://antigravity.google/
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { getResponsiveSnapshot, subscribeResponsive } from '../../core/useResponsive'
 
 type Shape = 'capsule' | 'sphere' | 'box' | 'tetrahedron'
 type ColorMode = 'flow' | 'conic' | 'radial' | 'random'
@@ -543,8 +544,7 @@ export default function Antigravity({
     let shader = gl && linking && !parallel ? finish(gl, linking) : null
     if (!gl || !linking || (!parallel && !shader)) return
 
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let reduced = motion.matches
+    let { reducedMotion: reduced, devicePixelRatio } = getResponsiveSnapshot()
     const vao = gl.createVertexArray()
     gl.bindVertexArray(vao)
     const cornerBuffer = gl.createBuffer()
@@ -627,7 +627,7 @@ export default function Antigravity({
       const cssWidth = Math.max(1, rect.width)
       const cssHeight = Math.max(1, rect.height)
       const ratio = Math.min(
-        window.devicePixelRatio || 1,
+        devicePixelRatio,
         s.maxRatio,
         Math.sqrt(PIXEL_BUDGET / (cssWidth * cssHeight)),
       )
@@ -755,17 +755,22 @@ export default function Antigravity({
     }
     wakeRef.current = resize
 
-    const onMotionChange = () => {
-      reduced = motion.matches
+    const unsubscribe = subscribeResponsive(next => {
+      if (devicePixelRatio !== next.devicePixelRatio) {
+        devicePixelRatio = next.devicePixelRatio
+        resize()
+      }
+      if (reduced === next.reducedMotion) return
+      reduced = next.reducedMotion
       if (reduced) {
         introClock = Infinity
         charge = 0
         burst.start = -Infinity
         pointer.down = false
+        pointer.inside = false
       }
       wake()
-    }
-    motion.addEventListener('change', onMotionChange)
+    })
 
     const locate = (event: PointerEvent) => {
       const rect = container.getBoundingClientRect()
@@ -856,7 +861,7 @@ export default function Antigravity({
     return () => {
       cancelAnimationFrame(raf)
       wakeRef.current = null
-      motion.removeEventListener('change', onMotionChange)
+      unsubscribe()
       resizeObserver.disconnect()
       intersection.disconnect()
       window.removeEventListener('pointermove', onPointerMove)
