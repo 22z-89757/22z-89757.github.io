@@ -3,6 +3,7 @@ import test from 'node:test'
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
 import examples from '../../src/dev/examples.json' with { type: 'json' }
+import { openThemeSwitcher, switchTheme, themeDialog, themeTrigger } from './theme-helper.mjs'
 
 async function fixture(browser, url) {
   const page = await browser.newPage({ reducedMotion: 'reduce' })
@@ -27,7 +28,8 @@ test('统一导航与路由', async t => {
   await t.test('链接和主题自定义入口共用地址，不重复写历史', async () => {
     const page = await fixture(browser, url)
     assert.equal(await page.locator('nav a').count(), 4)
-    assert.equal(await page.getByRole('group', { name: '切换界面' }).count(), 0)
+    assert.equal(await themeTrigger(page).count(), 0)
+    assert.equal(await themeDialog(page).count(), 0)
     const link = page.getByText('链接', { exact: true })
     const length = await page.evaluate(() => history.length)
     assert.equal(await link.getAttribute('href'), '/works')
@@ -60,11 +62,21 @@ test('统一导航与路由', async t => {
     await nav.waitFor()
     const labels = ['Blog', 'Works', 'Toys', 'About']
     const back = page.getByRole('link', { name: '返回主页' })
-    const picker = page.getByRole('group', { name: '切换界面' })
-    const originalPicker = await picker.elementHandle()
-    for (const theme of ['像素', '星点']) {
-      await page.getByRole('button', { name: theme }).click()
-      await page.getByRole('button', { name: theme, pressed: true }).waitFor()
+    const toolbar = page.locator('header[data-active-theme]')
+    const trigger = themeTrigger(page)
+    const originalToolbar = await toolbar.elementHandle()
+    for (const [theme, appearance] of [['像素', 'dark'], ['星点', 'light']]) {
+      await switchTheme(page, theme)
+      assert.equal(await toolbar.getAttribute('data-appearance'), appearance)
+      const dialog = await openThemeSwitcher(page)
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      assert.equal(await dialog.getByRole('button', { name: theme, pressed: true }).count(), 1)
+      await page.keyboard.press('Escape')
+      await dialog.waitFor({ state: 'hidden' })
+      assert.ok(await trigger.evaluate(el => document.activeElement === el))
+      await openThemeSwitcher(page)
+      await page.mouse.click(16, 580)
+      await dialog.waitFor({ state: 'hidden' })
       assert.deepEqual(await nav.locator('a').allTextContents(), labels)
       assert.equal(await page.locator('a[href="/"]').count(), 0)
       assert.equal(await page.locator('main nav').count(), 1)
@@ -78,8 +90,8 @@ test('统一导航与路由', async t => {
         assert.equal(await page.locator('main h1').innerText(), label)
         assert.ok((await page.title()).startsWith(label + ' · '))
         const left = await back.boundingBox()
-        const right = await picker.boundingBox()
-        assert.ok(await picker.evaluate((node, original) => node === original, originalPicker))
+        const right = await trigger.boundingBox()
+        assert.ok(await toolbar.evaluate((node, original) => node === original, originalToolbar))
         assert.ok(left.x + left.width < right.x)
         assert.ok(right.y + right.height < (await page.locator('main h1').boundingBox()).y)
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
@@ -104,19 +116,21 @@ test('统一导航与路由', async t => {
       }`,
     }))
     await page.goto(url)
-    const picker = page.getByRole('group', { name: '切换界面' })
-    const original = await picker.elementHandle()
+    const toolbar = page.locator('header[data-active-theme]')
+    const original = await toolbar.elementHandle()
     const params = page.getByRole('button', { name: 'THEME PARAMS' })
     await params.click()
-    await picker.getByRole('button', { name: '星点' }).click()
+    const dialog = await openThemeSwitcher(page)
+    await dialog.getByRole('button', { name: '星点' }).click()
     const retry = page.getByRole('alert').getByRole('button', { name: '重试' })
     await retry.waitFor()
-    await picker.getByRole('button', { name: '像素', pressed: true }).waitFor()
+    await dialog.getByRole('button', { name: '像素', pressed: true }).waitFor()
     assert.equal(await params.getAttribute('aria-expanded'), 'false')
     await page.evaluate(() => { window.sceneReady = true })
     await retry.click()
     await page.getByText('场景已恢复').waitFor()
-    assert.ok(await picker.evaluate((node, before) => node === before, original))
+    assert.ok(await toolbar.evaluate((node, before) => node === before, original))
+    await themeTrigger(page).filter({ hasText: '星点' }).waitFor()
     assert.equal(await page.getByRole('alert').count(), 0)
     assert.equal(await params.count(), 0)
     await page.close()
@@ -161,8 +175,8 @@ test('统一导航与路由', async t => {
     await entry.click()
     const address = url + 'blog/' + post.id
     assert.equal(page.url(), address)
-    await page.getByRole('button', { name: '星点' }).click()
-    const active = page.getByRole('button', { name: '星点', pressed: true })
+    await switchTheme(page, '星点')
+    const active = themeTrigger(page).filter({ hasText: '星点' })
     await active.waitFor()
     assert.equal(await page.getByRole('link', { name: '返回 Blog' }).getAttribute('href'), '/blog')
     assert.equal(await page.locator('article p').last().textContent(), post.body)
@@ -194,9 +208,9 @@ test('统一导航与路由', async t => {
       await gate.promise
       await route.continue()
     })
-    const star = page.getByRole('button', { name: '星点' })
-    await star.click()
-    await page.locator('button[aria-busy=true]').waitFor()
+    const dialog = await openThemeSwitcher(page)
+    await dialog.getByRole('button', { name: '星点' }).click()
+    await dialog.locator('button[aria-busy=true]').waitFor()
     try {
       await page.getByRole('link', { name: '返回 Blog' }).click()
       await page.getByRole('link', { name: '返回主页' }).click()
@@ -205,8 +219,9 @@ test('统一导航与路由', async t => {
     } finally {
       gate.resolve()
     }
-    const active = page.getByRole('button', { name: '星点', pressed: true })
+    const active = themeTrigger(page).filter({ hasText: '星点' })
     await active.waitFor()
+    await dialog.waitFor({ state: 'hidden' })
     assert.equal(page.url(), url + 'works')
     assert.equal(await page.locator('main h1').innerText(), 'Works')
     assert.equal(await page.getByRole('link', { name: '返回主页' }).getAttribute('href'), '/')
@@ -307,15 +322,13 @@ test('统一导航与路由', async t => {
     assert.equal(await pixel.inputValue(), '4')
 
     // 面板展开状态下切换到无参数主题（星点），左下角入口与面板应立即自动隐藏
-    await page.getByRole('button', { name: '星点' }).click()
-    await page.getByRole('button', { name: '星点', pressed: true }).waitFor()
+    await switchTheme(page, '星点')
     assert.equal(await toggle.count(), 0)
     assert.equal(await speed.count(), 0)
     assert.equal(await page.locator('canvas').count(), 1)
 
     // 切回像素主题后入口恢复默认收起，已保存参数仍保留
-    await page.getByRole('button', { name: '像素' }).click()
-    await page.getByRole('button', { name: '像素', pressed: true }).waitFor()
+    await switchTheme(page, '像素')
     await toggle.waitFor()
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
     await toggle.click()
@@ -348,14 +361,13 @@ test('统一导航与路由', async t => {
 
     for (const [theme, expectsHomeCanvases, expectsHomeParams] of [['像素', 2, 1], ['星点', 1, 0]]) {
       await page.goto(url)
-      await page.getByRole('button', { name: theme }).click()
-      await page.getByRole('button', { name: theme, pressed: true }).waitFor()
+      await switchTheme(page, theme)
       assert.equal(await page.locator('canvas').count(), expectsHomeCanvases)
       assert.equal(await toggle.count(), expectsHomeParams)
 
       for (const path of contentPaths) {
         await page.goto(url + path)
-        await page.getByRole('button', { name: theme, pressed: true }).waitFor()
+        await themeTrigger(page).filter({ hasText: theme }).waitFor()
         await page.locator('main h1').waitFor()
         assert.equal(await page.locator('canvas').count(), 0, `${theme} 主题下 /${path} 不应挂载主页画布`)
         assert.equal(await toggle.count(), 0, `${theme} 主题下 /${path} 不应显示主题参数按钮`)
@@ -363,7 +375,7 @@ test('统一导航与路由', async t => {
 
       // Toys 详情页只应保留正文内玩具自身的画布，不含主题背景画布和主题参数入口
       await page.goto(url + 'toys/glyph-orbit-sphere')
-      await page.getByRole('button', { name: theme, pressed: true }).waitFor()
+      await themeTrigger(page).filter({ hasText: theme }).waitFor()
       await page.locator('main canvas').waitFor()
       assert.equal(await page.locator('canvas').count(), 1)
       assert.equal(await toggle.count(), 0)

@@ -17,14 +17,15 @@ function ThemeLoadAlert() {
 }
 
 export default function GlobalUI({ pageKind, children }: ThemeLayoutProps) {
-  const { options, activeId } = useTheme()
+  const { activeId } = useTheme()
   return (
     <div className={styles.host}>
-      {options.length > 1 && <ThemeToolbar />}
-      <ThemeLoadAlert />
-      <ThemeParamsLayer scope={`${activeId}:${pageKind}`}>
-        {children}
-      </ThemeParamsLayer>
+      <ThemeToolbar>
+        <ThemeLoadAlert />
+        <ThemeParamsLayer scope={`${activeId}:${pageKind}`}>
+          {children}
+        </ThemeParamsLayer>
+      </ThemeToolbar>
     </div>
   )
 }

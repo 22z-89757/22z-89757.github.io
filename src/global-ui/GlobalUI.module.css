@@ -7,42 +7,240 @@
 }
 
 .toolbar {
+  --switcher-panel-bg: rgba(10, 12, 18, 0.94);
+  --switcher-border: rgba(206, 220, 250, 0.16);
+  --switcher-fg: #cbd3e6;
+  --switcher-active-fg: #ffffff;
+  --switcher-muted: #8b93a7;
+  --switcher-hover-bg: rgba(220, 230, 255, 0.08);
+  --switcher-active-bg: rgba(220, 230, 255, 0.14);
+  --switcher-active-border: rgba(220, 230, 255, 0.28);
+  --switcher-dot: #dce6ff;
+  --switcher-shadow: 0 18px 44px rgba(0, 0, 0, 0.62);
+  --switcher-focus: #dce6ff;
   position: absolute;
   top: var(--toolbar-top);
   right: var(--toolbar-side);
-  z-index: 1;
-  max-width: calc(100% - 8rem - 2 * var(--toolbar-side));
-  padding: 4px;
-  border-radius: 1.6rem;
-  background: #fff;
-  color: #474751;
-  box-shadow: 0 0 0 1px #18182a12, 0 4px 20px #18182a0c;
-}
-
-.picker {
+  z-index: 6;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  border-radius: 2rem;
-  background: #f0f0f3;
+  align-items: center;
+  justify-content: flex-end;
+  max-width: calc(100% - 8rem - 2 * var(--toolbar-side));
 }
 
-.picker button {
-  padding: .55rem clamp(.65rem, 3vw, 1rem);
-  border-radius: inherit;
-  font-size: .875rem;
+.toolbar[data-appearance='light'] {
+  --switcher-panel-bg: rgba(255, 255, 255, 0.95);
+  --switcher-border: rgba(18, 19, 23, 0.12);
+  --switcher-fg: #3b3f4c;
+  --switcher-active-fg: #121317;
+  --switcher-muted: #6c707d;
+  --switcher-hover-bg: rgba(18, 19, 23, 0.045);
+  --switcher-active-bg: rgba(18, 19, 23, 0.075);
+  --switcher-active-border: rgba(18, 19, 23, 0.18);
+  --switcher-dot: #2359ce;
+  --switcher-shadow: 0 16px 38px rgba(15, 23, 42, 0.14);
+  --switcher-focus: #2359ce;
+}
+
+.triggerHost {
+  display: inline-flex;
+  align-items: center;
+}
+
+.triggerHost[hidden] {
+  display: none;
+}
+
+.defaultTrigger {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--switcher-border);
+  background: var(--switcher-panel-bg);
+  color: var(--switcher-fg);
+  font-size: 0.84rem;
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
+  backdrop-filter: blur(12px);
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
 }
 
-.picker button:hover { background: #f2f2fa; }
-.picker button[aria-pressed='true'] { background: #1b1b24; color: #fff; }
-.picker button:focus-visible { outline: 2px solid #6562e8; outline-offset: 2px; }
-.picker button[aria-busy='true'] { color: #5146cb; background: #eeedff; cursor: progress; }
+.defaultTrigger:hover,
+.defaultTrigger[aria-expanded='true'] {
+  color: var(--switcher-active-fg);
+  border-color: var(--switcher-active-border);
+}
+
+.defaultTrigger:focus-visible {
+  outline: 2px solid var(--switcher-focus);
+  outline-offset: 2px;
+}
+
+.defaultTriggerIcon {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex: none;
+}
+
+.switcherPopover {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  width: min(14.5rem, calc(100vw - 2 * var(--toolbar-side)));
+  padding: 0.72rem;
+  border-radius: 0.95rem;
+  border: 1px solid var(--switcher-border);
+  background: var(--switcher-panel-bg);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--switcher-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transform-origin: top right;
+  animation: popoverIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.switcherHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.08rem 0.28rem 0.48rem;
+  border-bottom: 1px solid var(--switcher-border);
+}
+
+.switcherTitle {
+  font: 600 0.7rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--switcher-muted);
+}
+
+.switcherMeta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--switcher-muted);
+  opacity: 0.8;
+}
+
+.switcherList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.optionBtn {
+  appearance: none;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.55rem 1fr auto;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.35rem;
+  padding: 0.42rem 0.6rem;
+  border-radius: 0.6rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--switcher-fg);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.optionBtn:hover {
+  background: var(--switcher-hover-bg);
+  color: var(--switcher-active-fg);
+}
+
+.optionBtn[aria-pressed='true'] {
+  background: var(--switcher-active-bg);
+  border-color: var(--switcher-active-border);
+  color: var(--switcher-active-fg);
+  font-weight: 600;
+}
+
+.optionBtn[aria-busy='true'] {
+  cursor: progress;
+  border-color: var(--switcher-active-border);
+  color: var(--switcher-active-fg);
+}
+
+.optionBtn:focus-visible {
+  outline: 2px solid var(--switcher-focus);
+  outline-offset: 2px;
+}
+
+.optionIndex {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--switcher-muted);
+}
+
+.optionBtn[aria-pressed='true'] .optionIndex {
+  color: var(--switcher-dot);
+}
+
+.optionLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionState {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.optionDot {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: var(--switcher-dot);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--switcher-dot) 65%, transparent);
+}
+
+.optionSpinner {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--switcher-muted);
+  border-top-color: var(--switcher-active-fg);
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes popoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
 .alert {
   position: fixed;
-  z-index: 2;
+  z-index: 7;
   inset: auto 0 2rem;
   width: fit-content;
   margin: auto;
@@ -179,6 +377,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .switcherPopover,
+  .optionSpinner {
+    animation: none;
+  }
+
+  .defaultTrigger,
+  .optionBtn,
   .paramsToggle,
   .paramsToggle::before {
     transition: none;

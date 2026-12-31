@@ -9,6 +9,7 @@ import { build } from 'vite'
 import site from '../../content/site.json' with { type: 'json' }
 import legacy from '../fixtures/dictionary-v1.json' with { type: 'json' }
 import media from '../../templates/dictionary/media.json' with { type: 'json' }
+import { switchTheme } from './theme-helper.mjs'
 
 const post = { id: 'route-test', title: '测试文章', body: '静态入口测试正文', category: 'notes' }
 
@@ -71,8 +72,7 @@ async function verifyStaticPages(t, dist) {
   assert.equal(await page.locator('#article article p').last().textContent(), post.body)
   assert.ok(assets.some(url => url.endsWith('.css')) && assets.some(url => url.endsWith('.js')))
   assert.ok(!assets.some(url => url.includes('antigravity')))
-  await page.getByRole('button', { name: '星点' }).click()
-  await page.getByRole('button', { name: '星点', pressed: true }).waitFor()
+  await switchTheme(page, '星点')
   for (const ext of ['.js', '.css']) assert.ok(assets.some(url => url.includes('antigravity') && url.endsWith(ext)))
   assert.equal(await heading.textContent(), post.title)
   await page.getByRole('link', { name: '返回 Blog' }).click()

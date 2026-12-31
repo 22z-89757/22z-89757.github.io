@@ -110,6 +110,15 @@
   animation: rise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.contentInner:has([data-dictionary]) {
+  width: min(84rem, 100%);
+  animation-fill-mode: none;
+}
+
+.contentPage:has([data-dictionary]) {
+  padding-top: max(6rem, var(--page-start, 0px));
+}
+
 .articleTitle {
   margin: 0 0 1.75rem;
   font-size: clamp(2rem, 5vw, 3.1rem);
@@ -129,6 +138,72 @@
   white-space: pre-line;
 }
 
+.themeTrigger {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.35rem;
+  padding: 0.42rem 0.9rem 0.42rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(18, 19, 23, 0.11);
+  background: rgba(255, 255, 255, 0.8);
+  color: #121317;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 10px rgba(18, 19, 23, 0.04);
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.themeTrigger:hover {
+  border-color: rgba(18, 19, 23, 0.24);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 6px 18px rgba(18, 19, 23, 0.08);
+  transform: translateY(-1px);
+}
+
+.themeTrigger[aria-expanded='true'] {
+  border-color: rgba(35, 89, 206, 0.36);
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 6px 18px rgba(35, 89, 206, 0.1);
+}
+
+.themeTrigger:focus-visible {
+  outline: 2px solid #2359ce;
+  outline-offset: 2px;
+}
+
+.themeTriggerIcon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+}
+
+.themeTriggerLabel {
+  line-height: 1.2;
+}
+
+.themeTriggerChevron {
+  width: 0.72rem;
+  height: 0.72rem;
+  flex: none;
+  color: #6b707d;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+}
+
+.themeTriggerChevron[data-open='true'] {
+  transform: rotate(180deg);
+  color: #121317;
+}
+
 @keyframes rise {
   from {
     opacity: 0;
@@ -146,11 +221,14 @@
     animation: none;
   }
 
-  .cta {
+  .cta,
+  .themeTrigger,
+  .themeTriggerChevron {
     transition: none;
   }
 
-  .cta:hover {
+  .cta:hover,
+  .themeTrigger:hover {
     transform: none;
   }
 }

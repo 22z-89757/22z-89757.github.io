@@ -6,6 +6,7 @@ import { build, preview } from 'vite'
 import { chromium } from 'playwright-core'
 import media from '../../templates/dictionary/media.json' with { type: 'json' }
 import interactive from '../../templates/dictionary/interactive.json' with { type: 'json' }
+import { switchTheme } from './theme-helper.mjs'
 
 let root, browser, server, url
 const fixture = 'tests/fixtures/dictionary/'
@@ -119,8 +120,7 @@ test('双图对照、移动端触摸、键盘复位与失败重试', async t => 
   for (const width of [1280, 360]) {
     const p = await visit(t, width)
     if (width === 360) {
-      await button(p, '星点').click()
-      await p.getByRole('button', { name: '星点', pressed: true }).waitFor()
+      await switchTheme(p, '星点')
     }
     await toggle(p).click()
     await p.getByAltText('橙色色块').waitFor()

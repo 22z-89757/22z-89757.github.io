@@ -4,6 +4,7 @@ import { useNavigation } from '../../core/navigation/useNavigation'
 import type { ThemeProps } from '../../core/themes'
 import { useThemeParamsState } from '../../core/useThemeParams'
 import ThemeParamsSlot from '../../global-ui/ThemeParamsSlot'
+import ThemeTriggerSlot from '../../global-ui/ThemeTriggerSlot'
 import { ReturnLink } from '../shared/Navigation'
 import Section from '../shared/Section'
 import {
@@ -215,30 +216,70 @@ function HomeScene({ name, status, githubUrl }: {
   )
 }
 
-export default function DitherPlanetTheme({ page }: ThemeProps) {
-  if (page.kind === 'home') {
-    return <HomeScene name={page.name} status={page.status} githubUrl={page.githubUrl} />
-  }
-
+function DitherThemeTrigger() {
   return (
-    <div className={styles.theme}>
-      <main
-        id={page.kind === 'post' ? 'article' : undefined}
-        tabIndex={-1}
-        className={styles.contentPage}
-      >
-        <ReturnLink />
-        <div className={styles.contentInner}>
-          {page.kind === 'post' ? (
-            <article>
-              <h1 className={styles.articleTitle}>{page.title}</h1>
-              <p className={styles.articleBody}>{page.body}</p>
-            </article>
-          ) : (
-            <Section page={page} />
-          )}
+    <ThemeTriggerSlot appearance="dark">
+      {({ buttonProps, activeLabel, isOpen }) => (
+        <button {...buttonProps} className={styles.themeTrigger}>
+          <svg
+            className={styles.themeTriggerGlyph}
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            fill="none"
+          >
+            <rect x="2" y="2" width="4.5" height="4.5" fill="currentColor" />
+            <rect x="9.5" y="2" width="4.5" height="4.5" stroke="currentColor" strokeWidth="1.2" opacity="0.65" />
+            <rect x="2" y="9.5" width="4.5" height="4.5" stroke="currentColor" strokeWidth="1.2" opacity="0.65" />
+            <rect x="9.5" y="9.5" width="4.5" height="4.5" fill="currentColor" />
+          </svg>
+          <span className={styles.themeTriggerTag} aria-hidden="true">THEME</span>
+          <span className={styles.themeTriggerSep} aria-hidden="true">/</span>
+          <span className={styles.themeTriggerLabel}>{activeLabel}</span>
+          <svg
+            className={styles.themeTriggerChevron}
+            data-open={isOpen}
+            aria-hidden="true"
+            viewBox="0 0 12 12"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="square"
+          >
+            <path d="M2.75 4.5 6 7.75 9.25 4.5" />
+          </svg>
+        </button>
+      )}
+    </ThemeTriggerSlot>
+  )
+}
+
+export default function DitherPlanetTheme({ page }: ThemeProps) {
+  return (
+    <>
+      <DitherThemeTrigger />
+      {page.kind === 'home' ? (
+        <HomeScene name={page.name} status={page.status} githubUrl={page.githubUrl} />
+      ) : (
+        <div className={styles.theme}>
+          <main
+            id={page.kind === 'post' ? 'article' : undefined}
+            tabIndex={-1}
+            className={styles.contentPage}
+          >
+            <ReturnLink />
+            <div className={styles.contentInner}>
+              {page.kind === 'post' ? (
+                <article>
+                  <h1 className={styles.articleTitle}>{page.title}</h1>
+                  <p className={styles.articleBody}>{page.body}</p>
+                </article>
+              ) : (
+                <Section page={page} />
+              )}
+            </div>
+          </main>
         </div>
-      </main>
-    </div>
+      )}
+    </>
   )
 }

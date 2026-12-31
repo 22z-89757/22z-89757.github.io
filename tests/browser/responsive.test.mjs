@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
+import { switchTheme, themeTrigger } from './theme-helper.mjs'
 
 async function expectAnimation(page) {
   const start = await page.evaluate(() => window.drawCount)
@@ -53,8 +54,8 @@ test('两个主题独立响应视口变化、触屏导航与动态偏好', async
   })
   await page.goto(url)
   for (const theme of ['像素', '星点']) {
-    if (theme === '星点') await page.getByRole('button', { name: theme }).tap()
-    const selected = page.getByRole('button', { name: theme, pressed: true })
+    if (theme === '星点') await switchTheme(page, theme, { tap: true })
+    const selected = themeTrigger(page).filter({ hasText: theme })
     await selected.waitFor()
     await expectAnimation(page)
     const params = page.getByRole('button', { name: 'THEME PARAMS' })

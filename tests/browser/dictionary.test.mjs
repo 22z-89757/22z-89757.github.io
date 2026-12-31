@@ -4,6 +4,7 @@ import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
 import { compileDictionary } from '../../build/dictionary.ts'
 import legacy from '../fixtures/dictionary-v1.json' with { type: 'json' }
+import { switchTheme } from './theme-helper.mjs'
 const { entries } = legacy
 const { index } = compileDictionary('content/dictionary')
 const gameWords = index.entries.filter(e => e.category === 'game')
@@ -45,8 +46,7 @@ const disableGL = page => page.addInitScript(() => {
 test('双主题下检索、空结果、释义选择、参见与纯文字阅读', async t => {
   const page = await visit(t, '', 1280, disableGL)
   for (const theme of ['像素', '星点']) {
-    await button(page, theme).click()
-    await page.getByRole('button', { name: theme, pressed: true }).waitFor()
+    await switchTheme(page, theme)
     const search = page.getByRole('searchbox')
     for (const query of ['遮蔽', ' ambient occl ', 'ao']) {
       await search.fill(query)
@@ -89,8 +89,7 @@ test('默认词、历史记录、主题和异常片段', async t => {
   await page.locator('#word-index a[aria-current]').click()
   await page.locator('article').getByRole('link', { name: '预备动作', exact: true }).click()
   await current(page, 'anticipation')
-  await button(page, '星点').click()
-  await page.getByRole('button', { name: '星点', pressed: true }).waitFor()
+  await switchTheme(page, '星点')
   await current(page, 'anticipation')
   await page.goBack()
   await current(page, 'hit-stop')
@@ -210,8 +209,7 @@ test('禁用存储时仍可跨词和切换主题保持开合', async t => {
   await toggle(page).click()
   await page.locator('article a[href="#term-anticipation"]').click()
   await current(page, 'anticipation')
-  await button(page, '星点').click()
-  await page.getByRole('button', { name: '星点', pressed: true }).waitFor()
+  await switchTheme(page, '星点')
   assert.equal(await toggle(page).getAttribute('aria-expanded'), 'true')
   await page.locator('article canvas').waitFor()
 })
@@ -221,8 +219,7 @@ test('双主题居中阅读、手机折叠、旋转和按需分栏', async t => 
   for (const theme of ['像素', '星点']) {
     await page.setViewportSize({ width: 360, height: 800 })
     await page.goto(url + '#term-hit-stop')
-    await button(page, theme).click()
-    await page.getByRole('button', { name: theme, pressed: true }).waitFor()
+    await switchTheme(page, theme)
     await current(page, 'hit-stop')
     assert.equal(await toggle(page).getAttribute('aria-expanded'), 'false')
     const mobilePanel = await page.locator('aside').boundingBox()
@@ -236,7 +233,7 @@ test('双主题居中阅读、手机折叠、旋转和按需分栏', async t => 
     await page.locator('canvas').waitFor()
     assert.ok(await page.evaluate(() => [...document.querySelectorAll('main button,main canvas,main input,main h1')]
       .every(el => el.getBoundingClientRect().right <= innerWidth && el.getBoundingClientRect().left >= 0)
-      && document.querySelector('h1').getBoundingClientRect().top >= document.querySelector('[aria-pressed]').getBoundingClientRect().bottom))
+      && document.querySelector('h1').getBoundingClientRect().top >= document.querySelector('header button[aria-label="切换界面"]').getBoundingClientRect().bottom))
     await page.setViewportSize({ width: 1280, height: 900 })
     const head = await page.locator('h2').boundingBox()
     const demo = await page.locator('aside').boundingBox()
@@ -389,8 +386,7 @@ test('动画偏好、键盘、重播和场景清理', async t => {
       assert.equal(await toggle(page).getAttribute('aria-expanded'), 'true')
     },
     async () => {
-      await button(page, '星点').click()
-      await page.getByRole('button', { name: '星点', pressed: true }).waitFor()
+      await switchTheme(page, '星点')
       assert.equal(await toggle(page).getAttribute('aria-expanded'), 'true')
     },
     async () => { await page.getByRole('link', { name: '返回 Toys' }).click() },

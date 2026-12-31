@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
+import { switchTheme } from './theme-helper.mjs'
 
 async function doubleClickText(locator) {
   await locator.scrollIntoViewIfNeeded()
@@ -50,20 +51,15 @@ test('按页面类型控制文字选择', async t => {
   await t.test('主题切换和返回首页后，展示文字不可选，文章仍可选择', async () => {
     const page = await context.newPage()
     await page.goto(url)
-    const switchTheme = async name => {
-      const button = page.getByRole('button', { name, exact: true })
-      await button.click()
-      await page.getByRole('button', { name, pressed: true }).waitFor()
-    }
     for (const name of ['像素', '星点']) {
-      await switchTheme(name)
+      await switchTheme(page, name)
       await checkDisplayText(page, page.locator('main h1'))
       await checkDisplayText(page, page.locator('main p'))
     }
     await page.getByRole('link', { name: 'Blog', exact: true }).click()
     await page.getByRole('link', { name: '日落之后', exact: true }).click()
     for (const name of ['星点', '像素']) {
-      await switchTheme(name)
+      await switchTheme(page, name)
       await checkSelectable(page.locator('article h1'))
       await checkSelectable(page.locator('article p').last())
     }
