@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dictionary:check": "node build/checkDictionary.ts",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "node --test tests/*.test.mjs",
+    "test:dictionary": "node --test tests/browser/dictionary.test.mjs tests/browser/dictionary-media.test.mjs",
     "test:selection": "node --test tests/browser/selection.test.mjs",
     "test:responsive": "node --test tests/browser/responsive.test.mjs",
     "test:planet": "node --test tests/browser/planet-return.test.mjs",
@@ -25,10 +27,12 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "image-size": "^2.4.0",
     "oxlint": "^1.98.0",
     "playwright-core": "1.66.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "zod": "^4.6.7"
   }
 }

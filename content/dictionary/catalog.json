@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "defaultId": "ambient-occlusion",
+  "categories": [
+    {
+      "id": "game",
+      "name": "游戏",
+      "groups": [
+        {
+          "id": "lighting",
+          "name": "光影与材质"
+        },
+        {
+          "id": "motion",
+          "name": "动作反馈"
+        }
+      ]
+    },
+    {
+      "id": "software-engineering",
+      "name": "软件工程",
+      "groups": [
+        {
+          "id": "build-and-release",
+          "name": "构建与发布"
+        }
+      ]
+    }
+  ]
+}

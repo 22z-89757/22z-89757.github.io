@@ -1,0 +1,29 @@
+{
+  "id": "rim-light",
+  "category": "game",
+  "group": "lighting",
+  "order": 50,
+  "name": "轮廓光",
+  "english": "Rim Light",
+  "definition": "沿物体外缘出现的亮带，能帮助主体从背景中分离。",
+  "distinction": "轮廓光突出外沿，高光的宽窄则常通过材质粗糙度控制。",
+  "principle": "从主体侧后方打光，让朝向光源的外缘变亮。也可利用视线接近表面切线时的掠射角近似亮边。",
+  "related": [
+    "roughness",
+    "cast-shadow"
+  ],
+  "demos": [
+    {
+      "id": "main",
+      "kind": "effect",
+      "title": "轮廓光",
+      "observe": "盯住球体左上方的外沿，开关效果，对比它与暗背景的分界。",
+      "fallback": "打开后，球体左上边缘出现一弯冷色亮带，球心和正面高光不变。",
+      "config": {
+        "effect": "rim-light",
+        "initial": 90,
+        "model": "用视线与表面法线的夹角和侧后方来光方向近似轮廓光。"
+      }
+    }
+  ]
+}

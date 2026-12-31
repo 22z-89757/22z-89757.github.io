@@ -1,0 +1,29 @@
+{
+  "id": "atmospheric-perspective",
+  "category": "game",
+  "group": "lighting",
+  "order": 30,
+  "name": "空气透视",
+  "english": "Atmospheric Perspective",
+  "definition": "景物越远，明暗对比越弱，颜色也越接近空气的颜色。",
+  "distinction": "暗角取决于画面位置，空气透视取决于景物与观察者之间的距离。",
+  "principle": "按视线穿过介质的距离衰减物体颜色，同时叠加沿途散射进来的光。分层背景可用不同混色权重近似。",
+  "related": [
+    "vignette",
+    "rim-light"
+  ],
+  "demos": [
+    {
+      "id": "main",
+      "kind": "effect",
+      "title": "空气透视",
+      "observe": "盯住远处的山脊和近处的松树，来回拖动雾量。",
+      "fallback": "雾量升高时，远山逐渐融入天色，近处的松树依然清晰。",
+      "config": {
+        "effect": "atmospheric-perspective",
+        "initial": 76,
+        "model": "按各层山林的远近混入天空色，近似空气对光的散射。"
+      }
+    }
+  ]
+}

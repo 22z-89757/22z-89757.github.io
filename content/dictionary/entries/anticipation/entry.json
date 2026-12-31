@@ -1,0 +1,29 @@
+{
+  "id": "anticipation",
+  "category": "game",
+  "group": "motion",
+  "order": 40,
+  "name": "预备动作",
+  "english": "Anticipation",
+  "definition": "主体在主要动作之前做出的准备姿态，常以反向运动提示接下来的方向和力度。",
+  "distinction": "预备动作提示即将发生的攻击，打击停顿强调已经发生的命中。",
+  "principle": "把动作拆为后摆、斩击和回正。为后摆分配独立时长，只在斩击阶段启用命中判定。",
+  "related": [
+    "hit-stop",
+    "camera-shake"
+  ],
+  "demos": [
+    {
+      "id": "main",
+      "title": "预备动作",
+      "kind": "effect",
+      "observe": "观察出手前剑尖向后摆动的时间。",
+      "fallback": "关闭后直接斩击，开启时先向后蓄势。",
+      "config": {
+        "effect": "anticipation",
+        "initial": 320,
+        "model": "用剑的旋转近似手臂的预备动作。"
+      }
+    }
+  ]
+}

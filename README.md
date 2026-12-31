@@ -75,3 +75,21 @@ function Shortcuts({ slug }: { slug: string }) {
    ```
 
 新增文章和作品会在对应栏目按源顺序展示。新增链接可通过共享内容库查询，没有独立的链接列表页。
+
+## 一个词典
+
+可以请助手“把景深加到摄影下的光学组，先写释义”，也可以按下列步骤编辑。
+
+1. 从 [分类表](content/dictionary/catalog.json) 选择大分类和小分类。新领域添加含 `id`、`name`、`groups` 的分类，各组填 `id` 和 `name`。修改显示名不改标识。
+2. 复制[最小词条](templates/dictionary/text.json)到 `content/dictionary/entries/<词条标识>/entry.json`，填写唯一小写短横线标识、两级分类标识、中文词头和释义。目录名建议同 id。按需补充 `english`、`aliases`、`distinction`、`principle` 和指向其他词条 id 的 `related`。同组按整数 `order` 升序，缺省排后，同序按 id 排列。
+3. 需要演示时填 `demos` 数组，参照[单效果](templates/dictionary/effect.json)、[图片、对照、音频、视频及多项组合](templates/dictionary/media.json)和[自定义交互](templates/dictionary/interactive.json)。词内 id 与标题唯一，写明观察提示和文字替代。复用[已有效果](src/core/toys/effects.ts)时填写效果键、初值及近似说明。
+4. 素材放在词条目录的 `assets/` 或词库的 `shared/`，用这两种前缀引用，区分大小写。使用获准发布的素材，保留来源与许可。支持 PNG、JPEG、WebP、MP3、WAV、MP4、WebM 和 WebVTT。两图按相同比例和构图对齐，有语音的视频填 `speech: true` 和字幕路径，音频填写转写或声音说明。预览时检查媒体解码及字幕同步。
+5. 运行 `npm run dictionary:check` 查看诊断和资源大小。运行 `npm run dev` 后在本地打开 `/toys/game-dev-dictionary#term-<词条标识>`，如 `/toys/game-dev-dictionary#term-hit-stop`。用 `npm run test:dictionary` 验证交互，`npm run build` 生成静态目录、正文与被引用的媒体。预览不会自动部署。
+
+模板不参与发布。媒体模板引用[测试素材](tests/fixtures/dictionary/assets/)，录入正式词条时需更换。时间轴示例仅在隔离测试中注册。
+
+### 添加自定义交互
+
+1. 参考[时间轴参数](tests/fixtures/dictionary/registration.ts)编写纯数据校验器，在 [interactions.ts](src/core/toys/interactions.ts) 导入并加入 `defineInteractions([['timeline', timeline]])`。使用小写标识和严格对象，只传普通 JSON，组件不能从文字配置加载脚本或外部模块。
+2. 在 `src/themes/shared/toys/dictionary/interactions/timeline.tsx` 默认导出 React 组件，参考[分步示例](tests/fixtures/dictionary/timeline.tsx)和 [ViewProps](src/themes/shared/toys/dictionary/presentations.ts)。组件键对应文件名，使用 `demo.config.params` 取初值，`save` 保存完整普通值状态，`fail` 报告事件错误。遵守 `visible`、`reducedMotion`，卸载时取消播放、帧、监听和定时器。
+3. 复制交互模板并填写该键，检查非法参数被拒绝，再用两词验证不同初值、键盘、复位、收起再开和退出清理。控制组件不要访问站点导航或主题参数。

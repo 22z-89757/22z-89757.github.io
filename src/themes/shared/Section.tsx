@@ -109,6 +109,10 @@ function Body({ page }: { page: SectionPage }) {
 }
 
 export default function Section({ page }: { page: SectionPage }) {
+  if (page.kind === 'toy' && page.toy.id === 'game-dev-dictionary') {
+    const Dictionary = toyRenderers[page.toy.id].Component
+    return <Dictionary />
+  }
   return (
     <section className={styles.section}>
       <header>

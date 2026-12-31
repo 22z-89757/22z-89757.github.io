@@ -1,0 +1,21 @@
+{
+  "id": "effect-word",
+  "category": "game",
+  "group": "motion",
+  "name": "停顿观察",
+  "definition": "用一句话解释这个词。",
+  "demos": [
+    {
+      "id": "main",
+      "title": "打击停顿",
+      "kind": "effect",
+      "observe": "盯住剑尖和木桩，比较 0、60 和 150 毫秒。",
+      "fallback": "关闭后剑立即回收，开启时双方短暂定住。",
+      "config": {
+        "effect": "hit-stop",
+        "initial": 110,
+        "model": "按斩击时间触发命中，省略实际碰撞检测。"
+      }
+    }
+  ]
+}

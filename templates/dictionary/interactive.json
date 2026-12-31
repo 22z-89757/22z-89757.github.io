@@ -1,0 +1,22 @@
+{
+  "id": "step-word",
+  "category": "game",
+  "group": "motion",
+  "name": "时间轴示范",
+  "definition": "用一句话解释这个词。",
+  "demos": [
+    {
+      "id": "steps",
+      "title": "分步时间轴",
+      "kind": "interactive",
+      "observe": "逐步查看标记位置。",
+      "fallback": "对比每一步的时间。",
+      "config": {
+        "component": "timeline",
+        "params": {
+          "start": 1
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "camera-shake",
+  "category": "game",
+  "group": "motion",
+  "order": 20,
+  "name": "镜头震动",
+  "english": "Camera Shake",
+  "definition": "镜头围绕原位置快速、小幅偏移，传递冲击或失衡感。",
+  "distinction": "镜头震动让场景整体移动，受击闪白只改变目标的颜色。",
+  "principle": "每帧从原始镜头位置叠加衰减偏移，结束时归零。界面单独绘制，避免跟随镜头晃动。",
+  "related": [
+    "hit-stop",
+    "hit-flash"
+  ],
+  "demos": [
+    {
+      "id": "main",
+      "kind": "effect",
+      "title": "镜头震动",
+      "observe": "点击「挥剑」，比较地板边缘与四角取景框的相对位置。",
+      "fallback": "命中后整个场景短暂晃动并归位，取景框和操作界面保持稳定。",
+      "config": {
+        "effect": "camera-shake",
+        "initial": 54,
+        "model": "从原始镜头位置计算偏移，震幅在命中后 240 毫秒内衰减至零。"
+      }
+    }
+  ]
+}

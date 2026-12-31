@@ -1,0 +1,77 @@
+{
+  "id": "media-word",
+  "category": "game",
+  "group": "motion",
+  "name": "媒体示范",
+  "definition": "用一句话解释这个词。",
+  "demos": [
+    {
+      "id": "source",
+      "title": "观察原图",
+      "kind": "image",
+      "observe": "观察色块的边缘。",
+      "fallback": "画面是橙色色块。",
+      "config": {
+        "src": "assets/before.png",
+        "alt": "橙色色块",
+        "caption": "原始颜色"
+      }
+    },
+    {
+      "id": "pair",
+      "title": "比较色块",
+      "kind": "compare",
+      "observe": "移动分界线比较颜色。",
+      "fallback": "左橙右青。",
+      "config": {
+        "left": {
+          "label": "调整前",
+          "alt": "橙色",
+          "src": "assets/before.png"
+        },
+        "right": {
+          "label": "调整后",
+          "alt": "青色",
+          "src": "assets/after.png"
+        }
+      }
+    },
+    {
+      "id": "listen",
+      "title": "试听",
+      "kind": "audio",
+      "observe": "留意播放进度。",
+      "fallback": "三秒静音。",
+      "config": {
+        "src": "assets/silence.wav",
+        "transcript": "三秒静音测试片段。"
+      }
+    },
+    {
+      "id": "watch",
+      "title": "观看视频",
+      "kind": "video",
+      "observe": "观察色块变化。",
+      "fallback": "画面中有移动的色块。",
+      "config": {
+        "src": "assets/chart.webm",
+        "description": "动态测试图，时长三秒。",
+        "speech": false,
+        "poster": "assets/after.png",
+        "captions": "assets/chart.vtt"
+      }
+    },
+    {
+      "id": "main",
+      "title": "打击停顿",
+      "kind": "effect",
+      "observe": "盯住剑尖和木桩，比较 0、60 和 150 毫秒。",
+      "fallback": "关闭后剑立即回收，开启时双方短暂定住。",
+      "config": {
+        "effect": "hit-stop",
+        "initial": 110,
+        "model": "按斩击时间触发命中，省略实际碰撞检测。"
+      }
+    }
+  ]
+}

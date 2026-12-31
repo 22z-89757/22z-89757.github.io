@@ -13,6 +13,18 @@ flowchart TB
     ui("全局 UI 层<br/>主题选择器 · 参数面板<br/>加载失败提示与重试") -->|读取状态与请求切换| core
     scene -->|访问内容与保存参数| core
     scene -->|订阅环境变化| responsive
+    scene -->|Toys 详情按需载入| dictionary("共享词典界面<br/>检索 · 词条阅读 · 片段定位")
+    compiler("词库编译<br/>开发预览 · 独立检查 · 构建") -->|读取词条与分类| content
+    compiler -->|校验并生成| entries("静态词典<br/>轻量目录 · 独立详情 · 引用媒体")
+    dictionary -->|按需请求目录和当前词| entries
+    compiler -->|核对配置与注册键| schema("演示类型与校验规则")
+    dictionary -->|传入开合偏好与词条演示| demo("演示面板<br/>按项加载 · 失败重试 · 退出")
+    demo -->|按类型和组件键查询| registry("演示注册表")
+    registry -->|仅加载所选项| views("单图与对照 · 音视频<br/>实时效果 · 自定义交互")
+    views -->|读取媒体| entries
+    demo -->|动态偏好| responsive
+    views -->|画布像素比与动态偏好| responsive
+    dictionary <-->|词条片段与演示开合偏好| browser
     core("共享核心 · 站点功能<br/>路由与历史 · 主题切换<br/>参数存储 · 文字选择") -->|只读查询| content("逻辑数据库<br/>仓库 content/")
     responsive("共享核心 · 响应式模块<br/>视口 · 像素比 · 输入能力<br/>减少动态效果偏好") -->|读取与监听| browser
     core <-->|导航与本地偏好| browser("浏览器<br/>历史记录 · 本地存储<br/>窗口与媒体查询")
@@ -20,7 +32,7 @@ flowchart TB
     classDef service fill:#28477E,stroke:#28477E,color:#FFFFFF
     class core,responsive service
     classDef layer fill:#EFF5FF,stroke:#7397D4,color:#173A70
-    class app,scene,browser layer
+    class app,scene,browser,dictionary,demo,registry,views,schema,compiler,entries layer
     style ui fill:#FFF3DC,stroke:#C48626,color:#674412
     style planned fill:#F6F7FA,stroke:#929EB2,color:#435269,stroke-dasharray:5 4
     style content fill:#E4F6EF,stroke:#4B9A80,color:#145543
@@ -29,6 +41,14 @@ flowchart TB
 - **共享核心** 根据地址解析出 `page` 和当前栏目。切换主题不写入历史，前进后退不改变主题。正式数据来自 [content/](../content/)，开发环境可加载示例文章和专用分类。构建时校验正式内容，为五个入口、已有文章和 Toys 条目生成静态页面入口。
 - **场景层** 由各主题决定画布、栏目入口、返回链接和专属参数。核心在首页限制展示文字的选择，保留输入框、可编辑内容和代码的选择能力。文章页沿用浏览器的选择和复制行为。
 - **全局 UI 层** 在场景之外统一处理公共控件的样式、定位和交互。只有一个主题时隐藏选择器。当前页面未注册参数时隐藏齿轮和面板。
+
+## 一个词典
+
+两套主题通过 [Toys 注册表](../src/themes/shared/toys/registry.ts) 共享[词典详情](../src/themes/shared/toys/dictionary/Dictionary.tsx)。站点导航负责详情路径，词条使用原生地址片段。[词库编译器](../build/dictionary.ts) 读取[分类和独立词条](../content/dictionary/)，使用[结构校验](../src/core/toys/dictionarySchema.ts)生成目录和带摘要的详情及资源。浏览器只用目录检索，按标识载入当前详情，通用内容查询接口保持独立。
+
+宽屏左侧常驻搜索和分组词条列表，窄屏使用顶部折叠索引。词典在本地存储中记住演示开合偏好，两主题共用，初次默认收起。纯文字词条不改变偏好。演示展开时才加载渲染器，容器查询决定右侧分栏或窄屏内嵌布局。[画布组件](../src/themes/shared/toys/dictionary/Stage.tsx) 订阅共享环境、测量画布，在页面隐藏时停绘，收起或离开时释放资源。
+
+[演示面板](../src/themes/shared/toys/dictionary/DemoPanel.tsx) 只挂载当前选择的演示，按词和演示标识隔离参数，卸载后忽略过期结果。[运行时注册表](../src/themes/shared/toys/dictionary/presentations.ts) 分别加载单图与对照、音视频、实时效果和自定义视图。构建时核对[交互配置](../src/core/toys/interactions.ts)与视图键，纯数据校验不加载绘制代码。
 
 ## 全局 UI 与场景切换
 

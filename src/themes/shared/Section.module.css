@@ -103,7 +103,7 @@
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
-.toyThumb svg {
+.toyThumb > svg {
   width: 100%;
   height: 100%;
   display: block;

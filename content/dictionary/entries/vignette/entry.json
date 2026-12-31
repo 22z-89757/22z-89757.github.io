@@ -1,0 +1,29 @@
+{
+  "id": "vignette",
+  "category": "game",
+  "group": "lighting",
+  "order": 40,
+  "name": "暗角",
+  "english": "Vignette",
+  "definition": "画面从中心向边缘逐渐变暗的效果，常用来引导视线。",
+  "distinction": "暗角作用于画面边缘，投射阴影的位置由场景中的遮挡关系决定。",
+  "principle": "计算像素到画面中心的归一化距离，越过起始半径后平滑降低亮度。将界面放在处理层上方可保持文字清晰。",
+  "related": [
+    "cast-shadow",
+    "atmospheric-perspective"
+  ],
+  "demos": [
+    {
+      "id": "main",
+      "kind": "effect",
+      "title": "暗角",
+      "observe": "比较天空四角和画面中央的太阳，再关闭效果。",
+      "fallback": "暗角加深时，四周逐渐变暗，画面中心的亮度保持不变。",
+      "config": {
+        "effect": "vignette",
+        "initial": 65,
+        "model": "按画面位置叠加椭圆渐变遮罩，与景物远近无关。"
+      }
+    }
+  ]
+}

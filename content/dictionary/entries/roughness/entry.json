@@ -1,0 +1,29 @@
+{
+  "id": "roughness",
+  "category": "game",
+  "group": "lighting",
+  "order": 60,
+  "name": "粗糙度",
+  "english": "Roughness",
+  "definition": "描述表面微小起伏的参数。粗糙度越高，反射通常越模糊，高光越宽柔。",
+  "distinction": "粗糙度改变高光的分布，轮廓光强调物体外沿，两者可以同时存在。",
+  "principle": "微表面的朝向越分散，反射光就越分散。可用灰度贴图控制不同区域的粗糙度，区分磨损处与抛光面。",
+  "related": [
+    "rim-light",
+    "ambient-occlusion"
+  ],
+  "demos": [
+    {
+      "id": "main",
+      "kind": "effect",
+      "title": "粗糙度",
+      "observe": "把滑块从零推到最大，比较球面上白色高光的大小和亮度。",
+      "fallback": "光滑时高光小而亮，粗糙时高光更宽、更柔，峰值降低。",
+      "config": {
+        "effect": "roughness",
+        "initial": 80,
+        "model": "固定光源和视角，用简化的高光模型模拟反射光的分散。"
+      }
+    }
+  ]
+}

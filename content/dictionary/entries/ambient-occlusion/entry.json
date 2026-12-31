@@ -1,0 +1,32 @@
+{
+  "id": "ambient-occlusion",
+  "category": "game",
+  "group": "lighting",
+  "order": 10,
+  "name": "环境光遮蔽",
+  "english": "Ambient Occlusion",
+  "aliases": [
+    "AO"
+  ],
+  "definition": "周围的几何体遮挡了部分环境光，使物体接触处和凹角显得更暗。",
+  "distinction": "投射阴影随光源方向延伸，环境光遮蔽更贴近接触面。",
+  "principle": "从表面向周围多个方向采样，根据附近几何体挡住的比例减弱环境光。",
+  "related": [
+    "cast-shadow",
+    "roughness"
+  ],
+  "demos": [
+    {
+      "id": "main",
+      "title": "环境光遮蔽",
+      "kind": "effect",
+      "observe": "观察球底和台阶内角的明暗变化。",
+      "fallback": "关闭后接触处变亮，左侧的定向投影依然存在。",
+      "config": {
+        "effect": "ambient-occlusion",
+        "initial": 80,
+        "model": "演示用表面附近的距离采样近似环境光遮蔽。"
+      }
+    }
+  ]
+}

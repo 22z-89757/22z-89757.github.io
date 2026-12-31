@@ -91,6 +91,12 @@ test('Toys 子路径按标识往返，归属 Toys 栏目且拒绝非法路径', 
     assert.equal(pageTitle(page), '字符星尘球壳')
   }
   assert.equal(resolvePage('/toys/missing-toy', db).kind, 'not-found')
+  for (const suffix of ['', '/']) {
+    const path = href({ kind: 'toy', slug: 'game-dev-dictionary' })
+    const dictionary = resolvePage(path + suffix, db)
+    assert.equal(pageTitle(dictionary), '一个词典')
+    assert.equal(activeSection(dictionary), 'toys')
+  }
   for (const bad of ['/toys//', '/toys/a/b', '/toys/A']) {
     assert.equal(matchPath(bad), null, bad)
   }

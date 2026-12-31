@@ -1,0 +1,34 @@
+{
+  "id": "hit-stop",
+  "category": "game",
+  "group": "motion",
+  "order": 10,
+  "name": "打击停顿",
+  "english": "Hit Stop",
+  "aliases": [
+    "Hitstop",
+    "卡肉"
+  ],
+  "definition": "攻击命中时短暂定住攻击者与目标的动作，强调接触的一瞬。",
+  "distinction": "预备动作发生在出手前，打击停顿发生在命中后。延长前者给人反应时间，延长后者强调命中。",
+  "principle": "碰撞确认后暂停双方的动作更新，用独立于暂停逻辑的时钟计时。到时从接触姿态继续播放，避免跳帧。",
+  "related": [
+    "anticipation",
+    "camera-shake",
+    "hit-flash"
+  ],
+  "demos": [
+    {
+      "id": "main",
+      "title": "打击停顿",
+      "kind": "effect",
+      "observe": "盯住剑尖和木桩，比较 0、60 和 150 毫秒。",
+      "fallback": "关闭后剑立即回收，开启时双方短暂定住。",
+      "config": {
+        "effect": "hit-stop",
+        "initial": 110,
+        "model": "按斩击时间触发命中，省略实际碰撞检测。"
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "hit-flash",
+  "category": "game",
+  "group": "motion",
+  "order": 30,
+  "name": "受击闪白",
+  "english": "Hit Flash",
+  "definition": "目标受击后短暂变亮，再恢复原色，用于确认攻击命中。",
+  "distinction": "闪白改变目标外观，打击停顿改变动作时间。闪白期间仍可继续播放动作。",
+  "principle": "命中时将目标颜色向白色混合，保留原透明度，再逐帧降低混合权重直至恢复。",
+  "related": [
+    "hit-stop",
+    "camera-shake"
+  ],
+  "demos": [
+    {
+      "id": "main",
+      "kind": "effect",
+      "title": "受击闪白",
+      "observe": "观察木桩上的金属箍，点击「挥剑」后看它如何恢复原色。",
+      "fallback": "命中瞬间木桩和金属箍一起变亮，随后恢复原色，角色与背景不变。",
+      "config": {
+        "effect": "hit-flash",
+        "initial": 95,
+        "model": "仅在目标轮廓内混入白色，混合比例在 180 毫秒内降至零。"
+      }
+    }
+  ]
+}

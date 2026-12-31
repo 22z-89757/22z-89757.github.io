@@ -1,0 +1,16 @@
+{
+  "id": "ci-cd",
+  "category": "software-engineering",
+  "group": "build-and-release",
+  "order": 10,
+  "name": "CI/CD",
+  "english": "Continuous Integration / Continuous Delivery or Continuous Deployment",
+  "aliases": [
+    "持续集成与持续交付",
+    "持续集成与持续部署",
+    "CICD"
+  ],
+  "definition": "一套让代码改动经过自动检查、随时可以发布的软件开发实践。CI 指持续集成，CD 可以指持续交付，也可以指持续部署。",
+  "distinction": "持续交付（Continuous Delivery）让通过检查的版本随时可以上线，团队仍可决定何时发布。持续部署（Continuous Deployment）则会把通过全部检查的改动自动部署到生产环境，无需逐次人工批准。",
+  "principle": "开发者频繁地把小批量改动合并到共享分支。自动化流水线依次构建软件、运行测试并生成可发布的版本。如果某一步失败，流水线就暂停后续发布并反馈错误，让团队尽早定位问题。"
+}

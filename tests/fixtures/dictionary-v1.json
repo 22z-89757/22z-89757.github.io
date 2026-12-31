@@ -1,0 +1,186 @@
+{
+  "categories": {
+    "游戏": [
+      "光影与材质",
+      "动作反馈"
+    ]
+  },
+  "entries": [
+    {
+      "id": "ambient-occlusion",
+      "category": "游戏",
+      "group": "光影与材质",
+      "name": "环境光遮蔽",
+      "english": "Ambient Occlusion",
+      "aliases": [
+        "AO"
+      ],
+      "definition": "周围的几何体遮挡了部分环境光，使物体接触处和凹角显得更暗。",
+      "distinction": "投射阴影随光源方向延伸，环境光遮蔽更贴近接触面。",
+      "principle": "从表面向周围多个方向采样，根据附近几何体挡住的比例减弱环境光。",
+      "related": [
+        "cast-shadow",
+        "roughness"
+      ],
+      "demo": {
+        "effect": "ambient-occlusion",
+        "initial": 80,
+        "observe": "观察球底和台阶内角的明暗变化。",
+        "contrast": "关闭后接触处变亮，左侧的定向投影依然存在。",
+        "model": "演示用表面附近的距离采样近似环境光遮蔽。"
+      }
+    },
+    {
+      "id": "cast-shadow",
+      "category": "游戏",
+      "group": "光影与材质",
+      "name": "投射阴影",
+      "english": "Cast Shadow",
+      "definition": "物体挡住直射光，在其他表面留下有方向的暗区。",
+      "distinction": "环境光遮蔽常聚在内角。投射阴影可以跨过空隙，落在远处的墙面上。",
+      "principle": "从受光点向光源检查遮挡。面光源只有一部分可见时，就会形成较柔和的半影。",
+      "related": [
+        "ambient-occlusion",
+        "rim-light"
+      ],
+      "demo": {
+        "effect": "cast-shadow",
+        "initial": 90,
+        "observe": "盯住橙球左侧的投影，再关闭效果。",
+        "contrast": "关闭后定向投影消失，球底仍有接触暗部。",
+        "model": "沿光源方向采样距离，近似柔和的阴影边缘。"
+      }
+    },
+    {
+      "id": "atmospheric-perspective",
+      "category": "游戏",
+      "group": "光影与材质",
+      "name": "空气透视",
+      "english": "Atmospheric Perspective",
+      "definition": "景物越远，明暗对比越弱，颜色也越接近空气的颜色。",
+      "distinction": "暗角取决于画面位置，空气透视取决于景物与观察者之间的距离。",
+      "principle": "按视线穿过介质的距离衰减物体颜色，同时叠加沿途散射进来的光。分层背景可用不同混色权重近似。",
+      "related": [
+        "vignette",
+        "rim-light"
+      ]
+    },
+    {
+      "id": "vignette",
+      "category": "游戏",
+      "group": "光影与材质",
+      "name": "暗角",
+      "english": "Vignette",
+      "definition": "画面从中心向边缘逐渐变暗的效果，常用来引导视线。",
+      "distinction": "暗角作用于画面边缘，投射阴影的位置由场景中的遮挡关系决定。",
+      "principle": "计算像素到画面中心的归一化距离，越过起始半径后平滑降低亮度。将界面放在处理层上方可保持文字清晰。",
+      "related": [
+        "cast-shadow",
+        "atmospheric-perspective"
+      ]
+    },
+    {
+      "id": "rim-light",
+      "category": "游戏",
+      "group": "光影与材质",
+      "name": "轮廓光",
+      "english": "Rim Light",
+      "definition": "沿物体外缘出现的亮带，能帮助主体从背景中分离。",
+      "distinction": "轮廓光突出外沿，高光的宽窄则常通过材质粗糙度控制。",
+      "principle": "从主体侧后方打光，让朝向光源的外缘变亮。也可利用视线接近表面切线时的掠射角近似亮边。",
+      "related": [
+        "roughness",
+        "cast-shadow"
+      ]
+    },
+    {
+      "id": "roughness",
+      "category": "游戏",
+      "group": "光影与材质",
+      "name": "粗糙度",
+      "english": "Roughness",
+      "definition": "描述表面微小起伏的参数。粗糙度越高，反射通常越模糊，高光越宽柔。",
+      "distinction": "粗糙度改变高光的分布，轮廓光强调物体外沿，两者可以同时存在。",
+      "principle": "微表面的朝向越分散，反射光就越分散。可用灰度贴图控制不同区域的粗糙度，区分磨损处与抛光面。",
+      "related": [
+        "rim-light",
+        "ambient-occlusion"
+      ]
+    },
+    {
+      "id": "hit-stop",
+      "category": "游戏",
+      "group": "动作反馈",
+      "name": "打击停顿",
+      "english": "Hit Stop",
+      "aliases": [
+        "Hitstop",
+        "卡肉"
+      ],
+      "definition": "攻击命中时短暂定住攻击者与目标的动作，强调接触的一瞬。",
+      "distinction": "预备动作发生在出手前，打击停顿发生在命中后。延长前者给人反应时间，延长后者强调命中。",
+      "principle": "碰撞确认后暂停双方的动作更新，用独立于暂停逻辑的时钟计时。到时从接触姿态继续播放，避免跳帧。",
+      "related": [
+        "anticipation",
+        "camera-shake",
+        "hit-flash"
+      ],
+      "demo": {
+        "effect": "hit-stop",
+        "initial": 110,
+        "observe": "盯住剑尖和木桩，比较 0、60 和 150 毫秒。",
+        "contrast": "关闭后剑立即回收，开启时双方短暂定住。",
+        "model": "按斩击时间触发命中，省略实际碰撞检测。"
+      }
+    },
+    {
+      "id": "camera-shake",
+      "category": "游戏",
+      "group": "动作反馈",
+      "name": "镜头震动",
+      "english": "Camera Shake",
+      "definition": "镜头围绕原位置快速、小幅偏移，传递冲击或失衡感。",
+      "distinction": "镜头震动让场景整体移动，受击闪白只改变目标的颜色。",
+      "principle": "每帧从原始镜头位置叠加衰减偏移，结束时归零。界面单独绘制，避免跟随镜头晃动。",
+      "related": [
+        "hit-stop",
+        "hit-flash"
+      ]
+    },
+    {
+      "id": "hit-flash",
+      "category": "游戏",
+      "group": "动作反馈",
+      "name": "受击闪白",
+      "english": "Hit Flash",
+      "definition": "目标受击后短暂变亮，再恢复原色，用于确认攻击命中。",
+      "distinction": "闪白改变目标外观，打击停顿改变动作时间。闪白期间仍可继续播放动作。",
+      "principle": "命中时将目标颜色向白色混合，保留原透明度，再逐帧降低混合权重直至恢复。",
+      "related": [
+        "hit-stop",
+        "camera-shake"
+      ]
+    },
+    {
+      "id": "anticipation",
+      "category": "游戏",
+      "group": "动作反馈",
+      "name": "预备动作",
+      "english": "Anticipation",
+      "definition": "主体在主要动作之前做出的准备姿态，常以反向运动提示接下来的方向和力度。",
+      "distinction": "预备动作提示即将发生的攻击，打击停顿强调已经发生的命中。",
+      "principle": "把动作拆为后摆、斩击和回正。为后摆分配独立时长，只在斩击阶段启用命中判定。",
+      "related": [
+        "hit-stop",
+        "camera-shake"
+      ],
+      "demo": {
+        "effect": "anticipation",
+        "initial": 320,
+        "observe": "观察出手前剑尖向后摆动的时间。",
+        "contrast": "关闭后直接斩击，开启时先向后蓄势。",
+        "model": "用剑的旋转近似手臂的预备动作。"
+      }
+    }
+  ]
+}

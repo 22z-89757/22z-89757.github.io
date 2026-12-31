@@ -1,0 +1,29 @@
+{
+  "id": "cast-shadow",
+  "category": "game",
+  "group": "lighting",
+  "order": 20,
+  "name": "投射阴影",
+  "english": "Cast Shadow",
+  "definition": "物体挡住直射光，在其他表面留下有方向的暗区。",
+  "distinction": "环境光遮蔽常聚在内角。投射阴影可以跨过空隙，落在远处的墙面上。",
+  "principle": "从受光点向光源检查遮挡。面光源只有一部分可见时，就会形成较柔和的半影。",
+  "related": [
+    "ambient-occlusion",
+    "rim-light"
+  ],
+  "demos": [
+    {
+      "id": "main",
+      "title": "投射阴影",
+      "kind": "effect",
+      "observe": "盯住橙球左侧的投影，再关闭效果。",
+      "fallback": "关闭后定向投影消失，球底仍有接触暗部。",
+      "config": {
+        "effect": "cast-shadow",
+        "initial": 90,
+        "model": "沿光源方向采样距离，近似柔和的阴影边缘。"
+      }
+    }
+  ]
+}
